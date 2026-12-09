@@ -3,7 +3,7 @@
 
 
 // Physical constants: lisaconstants, via the generated lisaconstants_values.h
-// (python -m lisatools.utils.lisaconstants_header; checked against the
+// (python -m glass_lisatools.utils.lisaconstants_header; checked against the
 // installed lisaconstants by tests/test_lisaconstants_values.py).
 #include "lisaconstants_values.h"
 #define MSUN_SI LISACONSTANTS_SOLAR_MASS

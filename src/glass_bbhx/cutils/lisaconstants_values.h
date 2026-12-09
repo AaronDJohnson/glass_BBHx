@@ -1,7 +1,7 @@
 /* lisaconstants_values.h -- GENERATED, do not edit.
  * Values of lisaconstants 2.0.2 for C / C++ / CUDA code.
- * Regenerate: python -m lisatools.utils.lisaconstants_header <this file>
- * (lisatools/utils/lisaconstants_header.py); a unit test checks every
+ * Regenerate: python -m glass_lisatools.utils.lisaconstants_header <this file>
+ * (glass_lisatools/utils/lisaconstants_header.py); a unit test checks every
  * value against the installed lisaconstants. */
 #ifndef LISACONSTANTS_VALUES_H
 #define LISACONSTANTS_VALUES_H

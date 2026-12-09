@@ -629,7 +629,7 @@ void bbhx_part(nb::module_ &m) {
              "PhenomD ringdown + damping frequencies (spline-based).")
         // Interpolate.hh: no interpolate_wrap method here. BBHx's local
         // 3D-grid solver was deleted at the 2026-06-05 GBT-dedup pass;
-        // the Python frontend uses gpubackendtools.interpolate
+        // the Python frontend uses glass_gpubackendtools.interpolate
         // .CubicSplineInterpolant, which calls gbt_backend_*.interp's
         // interpolate_wrap directly.
         // Likelihood.hh (migrated from bbhlikelihood.pyx)

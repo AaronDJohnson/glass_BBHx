@@ -18,7 +18,7 @@
 // Interpolate.cu (Phase 3.dedup-followup, 2026-06-05). BBHx used to
 // keep a local Interpolate.{hh,cu} with a bespoke 3D-grid signature
 // (numInterpParams x numModes x numBinAll); the Python frontend now
-// uses gpubackendtools.interpolate.CubicSplineInterpolant with a tiled
+// uses glass_gpubackendtools.interpolate.CubicSplineInterpolant with a tiled
 // x array against GBT's generic ninterps-flat solver, so the local
 // copy was deleted. GBT's headers come in via the ${GBT_CUTILS}
 // include path on the cbbhx targets.
@@ -216,7 +216,7 @@ class BBHxComputationWrap : public ReturnPointerBase {
     // ---- Interpolate.hh ----
     //
     // No interpolate_wrap on BBHxComputationWrap: the Python frontend
-    // (waveformbuild.py) uses gpubackendtools.interpolate.CubicSplineInterpolant
+    // (waveformbuild.py) uses glass_gpubackendtools.interpolate.CubicSplineInterpolant
     // directly, which routes through gbt_backend_*.interp.interpolate_wrap.
     // BBHx's local Interpolate.{hh,cu} were retired here at the
     // 2026-06-05 dedup pass; only fit_cubic_spline_thomas (consumed by
@@ -299,8 +299,8 @@ class BBHxComputationWrap : public ReturnPointerBase {
     // wrapper from binding.hpp, NOT the OrbitsWrap from
     // binding_flr.hpp). pybind11's shared-type registry routes Python
     // `Orbits.pycppdetector` (= `self.backend.OrbitsWrap(*args)` in
-    // lisatools/detector.py) through this signature. The Python frontend
-    // in bbhx/response/fastfdresponse.py passes `self.orbits.pycppdetector`.
+    // glass_lisatools/detector.py) through this signature. The Python frontend
+    // in glass_bbhx/response/fastfdresponse.py passes `self.orbits.pycppdetector`.
     void LISA_response_wrap(
         array_type<double> response_out,
         array_type<int>    ells_in,
