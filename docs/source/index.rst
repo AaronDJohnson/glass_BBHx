@@ -19,6 +19,6 @@
    :maxdepth: 4
    :caption: Tutorials:
 
-   bbhx_tutorial
+   glass_bbhx_tutorial
    sobbh_tutorial
    mbh_tdionfly_tutorial

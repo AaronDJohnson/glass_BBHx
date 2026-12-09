@@ -17,15 +17,15 @@
 
 """Frequency-domain MBH TDI waveform builder.
 
-:class:`BBHWaveformFD` chains :class:`~bbhx.waveforms.phenomhm.PhenomHMAmpPhase` (per-mode
+:class:`BBHWaveformFD` chains :class:`~glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase` (per-mode
 amplitude, phase and t(f) on a sparse frequency grid),
-:class:`~bbhx.response.fastfdresponse.LISATDIResponse` (fast FD transfer functions) and
+:class:`~glass_bbhx.response.fastfdresponse.LISATDIResponse` (fast FD transfer functions) and
 :class:`TemplateInterpFD` (spline interpolation onto the data frequencies) to produce TDI
 channels of PhenomHM / PhenomD signals. Its templates feed
-:class:`~bbhx.likelihood.Likelihood` and :class:`~bbhx.likelihood.HeterodynedLikelihood`.
+:class:`~glass_bbhx.likelihood.Likelihood` and :class:`~glass_bbhx.likelihood.HeterodynedLikelihood`.
 
 The global-fit production runs import this module (through
-``lisatools.sources.bbh.waveform``) but do not evaluate it: their MBH waveform is phentax
+``glass_lisatools.sources.bbh.waveform``) but do not evaluate it: their MBH waveform is phentax
 plus the LISA Analysis Tools response. Importing the module prints ``No CuPy`` when ``cupy``
 is not installed.
 """
@@ -43,7 +43,7 @@ except (ImportError, ModuleNotFoundError) as e:
 from .waveforms.phenomhm import PhenomHMAmpPhase
 from .response.fastfdresponse import LISATDIResponse
 from .utils.transform import tSSBfromLframe, tLfromSSBframe
-from gpubackendtools.interpolate import CubicSplineInterpolant
+from glass_gpubackendtools.interpolate import CubicSplineInterpolant
 from .utils.constants import *
 # from .utils.citations import *
 from .utils.parallelbase import BBHxParallelModule
@@ -52,7 +52,7 @@ class TemplateInterpFD(BBHxParallelModule):
     """Interpolate sparse waveform + response splines onto the data frequencies.
 
     Wraps the native ``InterpTDI_wrap`` kernel. Given the cubic-spline values and
-    coefficients (from :class:`gpubackendtools.interpolate.CubicSplineInterpolant`) of the
+    coefficients (from :class:`glass_gpubackendtools.interpolate.CubicSplineInterpolant`) of the
     nine per-mode quantities on each binary's sparse frequency grid (amplitude, phase,
     t(f), and the real / imaginary parts of the three transfer functions), it evaluates the
     TDI channels at every data frequency inside that binary's band, sums the modes, and zeros
@@ -64,7 +64,7 @@ class TemplateInterpFD(BBHxParallelModule):
 
     Args:
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
 
@@ -93,8 +93,8 @@ class TemplateInterpFD(BBHxParallelModule):
     
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def template_gen(self) -> callable:
@@ -115,7 +115,7 @@ class TemplateInterpFD(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: ``katz_citations`` is no longer defined in this module (the
-            ``bbhx.utils.citations`` import is commented out).
+            ``glass_bbhx.utils.citations`` import is commented out).
         """
         return katz_citations
 
@@ -185,7 +185,7 @@ class TemplateInterpFD(BBHxParallelModule):
             ]
         ).T
 
-        if self.backend.name != "bbhx_cpu" and not isinstance(data_freqs, self.xp.ndarray):
+        if self.backend.name != "glass_bbhx_cpu" and not isinstance(data_freqs, self.xp.ndarray):
             raise ValueError(
                 "Make sure if using Cupy or Numpy, the input freqs array is of the same type."
             )
@@ -293,7 +293,7 @@ class BBHWaveformFD(BBHxParallelModule):
     listed for the waveform and response given just below.
 
     Right now, it is hard coded to produce the waveform with
-    :class:`PhenomHMAmpPhase <bbhx.waveforms.phenomhm.PhenomHMAmpPhase>`. This can also be used
+    :class:`PhenomHMAmpPhase <glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase>`. This can also be used
     to produce PhenomD. See the docs for that waveform. The papers describing PhenomHM/PhenomD
     waveforms are here: `arXiv:1708.00404 <https://arxiv.org/abs/1708.00404>`_,
     `arXiv:1508.07250 <https://arxiv.org/abs/1508.07250>`_, and
@@ -302,23 +302,23 @@ class BBHWaveformFD(BBHxParallelModule):
     The response function is the fast frequency domain response function
     from `arXiv:1806.10734 <https://arxiv.org/abs/1806.10734>`_ and
     `arXiv:2003.00357 <https://arxiv.org/abs/2003.00357>`_. It is implemented in
-    :class:`LISATDIResponse <bbhx.response.fastfdresponse.LISATDIResponse>`.
+    :class:`LISATDIResponse <glass_bbhx.response.fastfdresponse.LISATDIResponse>`.
 
     This class is GPU accelerated. The three sub-generators are built with the same
     ``force_backend``. It is not used by the global-fit production runs.
 
     Args:
         amp_phase_kwargs (dict, optional): Keyword arguments for
-            :class:`PhenomHMAmpPhase <bbhx.waveforms.phenomhm.PhenomHMAmpPhase>`
+            :class:`PhenomHMAmpPhase <glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase>`
             (``run_phenomd``, ``mf_min``, ``mf_max``, ``initial_t_val``). Default ``{}``.
         response_kwargs (dict, optional): Keyword arguments for
-            :class:`LISATDIResponse <bbhx.response.fastfdresponse.LISATDIResponse>`
+            :class:`LISATDIResponse <glass_bbhx.response.fastfdresponse.LISATDIResponse>`
             (``TDItag``, ``orbits``, ``rescaled``, ``tdi2``, ``order_fresnel_stencil``).
             Default ``{}`` (AET, TDI 1, the response's default orbits).
         interp_kwargs (dict, optional): Keyword arguments for :class:`TemplateInterpFD`,
             which takes none besides ``force_backend``. Default ``{}``.
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
 
@@ -345,9 +345,9 @@ class BBHWaveformFD(BBHxParallelModule):
         .. code-block:: python
 
             import numpy as np
-            from lisatools.detector import ESAOrbits
-            from bbhx.waveformbuild import BBHWaveformFD
-            from bbhx.utils.constants import PC_SI, YRSID_SI
+            from glass_lisatools.detector import ESAOrbits
+            from glass_bbhx.waveformbuild import BBHWaveformFD
+            from glass_bbhx.utils.constants import PC_SI, YRSID_SI
 
             wave_gen = BBHWaveformFD(
                 response_kwargs=dict(orbits=ESAOrbits(force_backend="cpu")),
@@ -389,8 +389,8 @@ class BBHWaveformFD(BBHxParallelModule):
 
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def waveform_gen(self) -> callable:
@@ -403,7 +403,7 @@ class BBHWaveformFD(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: the citation strings (``katz_citations``, ...) are no
-            longer defined in this module (the ``bbhx.utils.citations`` import is commented
+            longer defined in this module (the ``glass_bbhx.utils.citations`` import is commented
             out).
         """
         return (
@@ -439,10 +439,10 @@ class BBHWaveformFD(BBHxParallelModule):
     ):
         """Generate the binary black hole frequency-domain TDI waveforms.
 
-        :class:`~bbhx.waveforms.phenomhm.PhenomHMAmpPhase` computes the per-mode amplitude,
+        :class:`~glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase` computes the per-mode amplitude,
         phase and t(f) (on a sparse grid of ``length`` frequencies per mode when
         ``direct=False``, on ``freqs`` when ``direct=True``);
-        :class:`~bbhx.response.fastfdresponse.LISATDIResponse` adds the transfer functions
+        :class:`~glass_bbhx.response.fastfdresponse.LISATDIResponse` adds the transfer functions
         and the reference phase; the TDI channels are then summed directly on that grid
         (``direct=True``) or spline-interpolated onto ``freqs`` (:class:`TemplateInterpFD`).
         With ``direct=False`` each mode's sparse grid is log-spaced over the model's default
@@ -480,7 +480,7 @@ class BBHWaveformFD(BBHxParallelModule):
             t_obs_start (float or np.ndarray, optional): Start of the observation in years,
                 a LISA-frame time measured from ``t = 0`` (scalar or one per binary);
                 converted per binary to an SSB time with
-                :func:`~bbhx.utils.transform.tSSBfromLframe` (orbital phase ``t0 = 0``).
+                :func:`~glass_bbhx.utils.transform.tSSBfromLframe` (orbital phase ``t0 = 0``).
                 Default ``0.0``.
             t_obs_end (float or np.ndarray, optional): End of the observation in years,
                 same convention. Default ``1.0``.
@@ -511,7 +511,7 @@ class BBHWaveformFD(BBHxParallelModule):
             combine (bool, optional): With ``fill=True``, sum all binaries into one data
                 stream. Default ``False``.
             return_splines (bool, optional): With ``direct=False``, return the
-                :class:`~gpubackendtools.interpolate.CubicSplineInterpolant` built over the 9
+                :class:`~glass_gpubackendtools.interpolate.CubicSplineInterpolant` built over the 9
                 sparse quantities instead of interpolating. Default ``False``.
 
         Returns:
@@ -1008,7 +1008,7 @@ class BBHWaveformFD(BBHxParallelModule):
             raise ValueError("Need to set d_d term for self.")
         
         if self.backend.uses_gpu:
-            # TODO: add get_cuda_device to gpubackendtools
+            # TODO: add get_cuda_device to glass_gpubackendtools
             gpu = self.backend.xp.cuda.runtime.getDevice()
         else:
             raise NotImplementedErrors

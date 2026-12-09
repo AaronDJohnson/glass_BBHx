@@ -1,18 +1,18 @@
 """BBHx's constants come from lisaconstants (2026-10-08).
 
-C side: ``src/bbhx/cutils/constants.h`` (and the SOBBH kernel through it)
+C side: ``src/glass_bbhx/cutils/constants.h`` (and the SOBBH kernel through it)
 reads the generated ``lisaconstants_values.h`` (LAT's
-``lisatools.utils.lisaconstants_header``); Python side: ``bbhx.utils.constants``
+``glass_lisatools.utils.lisaconstants_header``); Python side: ``glass_bbhx.utils.constants``
 imports lisaconstants. Both are checked here against the installed package.
 """
 import os
 import unittest
 
 import lisaconstants as lc
-from lisatools.utils import lisaconstants_header as H
+from glass_lisatools.utils import lisaconstants_header as H
 
 HEADER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                      "src", "bbhx", "cutils", "lisaconstants_values.h")
+                      "src", "glass_bbhx", "cutils", "lisaconstants_values.h")
 
 
 class LisaconstantsTest(unittest.TestCase):
@@ -23,7 +23,7 @@ class LisaconstantsTest(unittest.TestCase):
         self.assertEqual(text, H.render())
 
     def test_python_constants_are_lisaconstants(self):
-        from bbhx.utils import constants as K
+        from glass_bbhx.utils import constants as K
         self.assertEqual(K.MSUN_SI, lc.SOLAR_MASS)
         self.assertEqual(K.YRSID_SI, lc.ASTRONOMICAL_YEAR)
         self.assertEqual(K.C_SI, lc.SPEED_OF_LIGHT)

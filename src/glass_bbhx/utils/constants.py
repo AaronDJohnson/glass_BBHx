@@ -1,5 +1,5 @@
 
-# Physical and mathematical constants of the bbhx package
+# Physical and mathematical constants of the glass_bbhx package
 
 # Copyright (C) 2020 Michael L. Katz
 #
@@ -29,7 +29,7 @@ Mathematical constants: ``PI``, ``PI_2``, ``PI_3``, ``PI_4``, ``SQRTPI``, ``SQRT
 ``SQRT6``, ``INVSQRT2``, ``INVSQRT3``, ``INVSQRT6``.
 
 LISA orbit constants of the analytic circular-orbit model used by
-:mod:`bbhx.utils.transform` and the fast FD response: ``F0 = 1 / YRSID_SI`` (Hz),
+:mod:`glass_bbhx.utils.transform` and the fast FD response: ``F0 = 1 / YRSID_SI`` (Hz),
 ``Omega0 = 2 PI / YRSID_SI`` (rad/s), ``ConstOmega`` (= ``Omega0``; read by LAT's MBH
 sky-mode move), ``L_SI = 2.5e9`` (nominal arm length, m) and
 ``eorbit = L_SI / (2 SQRT3 AU_SI)`` (orbital eccentricity).

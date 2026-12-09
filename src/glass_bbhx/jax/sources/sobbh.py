@@ -3,7 +3,7 @@
 Thin class wrapper around the module-level ``amplitude(t, params)`` /
 ``gw_phase(t, params)`` / ``gw_frequency_t(t, params)`` functions exposed by the prototype
 ``sobbhtaylert3.py``. That file is the single source of truth for the PN expressions; the
-C++ ``SOBBHTDIonTheFly`` kernel (now ``bbhx/cutils/sobbh_tdi_on_the_fly.{hh,cu}``) was
+C++ ``SOBBHTDIonTheFly`` kernel (now ``glass_bbhx/cutils/sobbh_tdi_on_the_fly.{hh,cu}``) was
 ported from the same place, so the JAX path and the C++ path stay in sync as long as both
 load the same PN code.
 
@@ -12,10 +12,10 @@ parent directories of this file, or at ``$SOBBH_TAYLOR_T3_PATH``, on the first c
 :meth:`JaxSOBBHSource.amplitude` / ``phase`` / ``f`` (``FileNotFoundError`` when absent;
 it is not present in the BBHx checkout, while LISA Analysis Tools keeps a copy at
 ``scripts/sobbh/sobbhtaylert3.py`` that ``SOBBH_TAYLOR_T3_PATH`` can point at). Importing
-the module needs ``jax`` and LISA Analysis Tools' ``lisatools.jax.response.base``.
+the module needs ``jax`` and LISA Analysis Tools' ``glass_lisatools.jax.response.base``.
 
 Parameter layout matches the C++ class header
-(``bbhx/cutils/sobbh_tdi_on_the_fly.hh``):
+(``glass_bbhx/cutils/sobbh_tdi_on_the_fly.hh``):
 
     params[0]  = m1            (solar masses)
     params[1]  = m2            (solar masses)
@@ -38,7 +38,7 @@ from typing import Tuple
 
 import jax.numpy as jnp
 
-from lisatools.jax.response.base import JaxAmpPhaseSource
+from glass_lisatools.jax.response.base import JaxAmpPhaseSource
 
 
 def _load_sobbh_pn():
@@ -87,11 +87,11 @@ class JaxSOBBHSource(JaxAmpPhaseSource):
     """Stellar-origin binary black-hole TaylorT3-style PN source.
 
     Plugin for the LISA Analysis Tools JAX TDI-on-the-fly engine
-    (:class:`lisatools.jax.response.base.JaxAmpPhaseSource`): 11 parameters per source in
+    (:class:`glass_lisatools.jax.response.base.JaxAmpPhaseSource`): 11 parameters per source in
     the layout of the module docstring, with the sky angles at ``inc_index = 7``,
     ``psi_index = 8``, ``lam_index = 9``, ``beta_index = 10``. Shown in the BBHx SOBBH
     tutorial; no code in the workspace instantiates this copy (GBGPU's
-    ``SOBBHTDIonTheFlyWrapJAX`` imports a ``gbgpu.jax.sources.sobbh`` module that GBGPU
+    ``SOBBHTDIonTheFlyWrapJAX`` imports a ``glass_gbgpu.jax.sources.sobbh`` module that GBGPU
     does not contain).
 
     Args:
@@ -104,7 +104,7 @@ class JaxSOBBHSource(JaxAmpPhaseSource):
         .. code-block:: python
 
             import jax.numpy as jnp
-            from bbhx.jax.sources import JaxSOBBHSource
+            from glass_bbhx.jax.sources import JaxSOBBHSource
 
             src = JaxSOBBHSource(t_ref=0.0)
             # m1, m2, s1, s2, distance [pc], f_low [Hz], phi_c, inc, psi, lam, beta

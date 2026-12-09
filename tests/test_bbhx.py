@@ -19,16 +19,16 @@
 import unittest
 import numpy as np
 
-from bbhx.waveformbuild import BBHWaveformFD
-from bbhx.waveforms.phenomhm import PhenomHMAmpPhase
-from bbhx.response.fastfdresponse import LISATDIResponse
-from bbhx.likelihood import Likelihood, HeterodynedLikelihood
-from bbhx.utils.constants import *
-from bbhx.utils.transform import *
+from glass_bbhx.waveformbuild import BBHWaveformFD
+from glass_bbhx.waveforms.phenomhm import PhenomHMAmpPhase
+from glass_bbhx.response.fastfdresponse import LISATDIResponse
+from glass_bbhx.likelihood import Likelihood, HeterodynedLikelihood
+from glass_bbhx.utils.constants import *
+from glass_bbhx.utils.transform import *
 
-from lisatools.sensitivity import get_sensitivity
-from lisatools.detector import EqualArmlengthOrbits
-from lisatools.domains import FDSettings
+from glass_lisatools.sensitivity import get_sensitivity
+from glass_lisatools.detector import EqualArmlengthOrbits
+from glass_lisatools.domains import FDSettings
 
 try:
     import cupy as xp
@@ -221,7 +221,7 @@ class WaveformTest(unittest.TestCase):
         except AttributeError:
             data_freqs_cpu = data_freqs
 
-        ######## get noise information (need lisatools)
+        ######## get noise information (need glass_lisatools)
         # Post-Phase-3 LAT refactor: get_sensitivity takes a DomainSettings,
         # not a raw frequency array. Wrap data_freqs in FDSettings here.
         _df_local = float(data_freqs_cpu[1] - data_freqs_cpu[0])
@@ -260,7 +260,7 @@ class WaveformTest(unittest.TestCase):
         # change masses for test
         params_in[:, 0] *= 1 + 1e-4 * np.random.randn(num_bins)
 
-        # get_ll and not __call__ to work with lisatools
+        # get_ll and not __call__ to work with glass_lisatools
         ll = like.get_ll(params_in.T, **waveform_kwargs)
 
         self.assertTrue(np.all(~np.isnan(ll)))
@@ -325,7 +325,7 @@ class WaveformTest(unittest.TestCase):
         except AttributeError:
             data_freqs_cpu = data_freqs
 
-        ######## get noise information (need lisatools)
+        ######## get noise information (need glass_lisatools)
         # Post-Phase-3 LAT refactor: get_sensitivity takes a DomainSettings,
         # not a raw frequency array. Wrap data_freqs in FDSettings here.
         _df_local = float(data_freqs_cpu[1] - data_freqs_cpu[0])
@@ -364,7 +364,7 @@ class WaveformTest(unittest.TestCase):
         # change masses for test
         params_in[:, 0] *= 1 + 1e-4 * np.random.randn(num_bins)
 
-        # get_ll and not __call__ to work with lisatools
+        # get_ll and not __call__ to work with glass_lisatools
         ll = like.get_ll(params_in.T, **waveform_kwargs)
 
         self.assertTrue(np.all(~np.isnan(ll)))
@@ -386,7 +386,7 @@ class WaveformTest(unittest.TestCase):
             force_backend=force_backend,
         )
 
-        # get_ll and not __call__ to work with lisatools
+        # get_ll and not __call__ to work with glass_lisatools
         ll_het = like_het.get_ll(params_in.T, **waveform_kwargs)
 
         self.assertTrue(np.all(~np.isnan(ll)))

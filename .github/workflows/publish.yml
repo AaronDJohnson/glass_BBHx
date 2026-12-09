@@ -70,7 +70,7 @@ jobs:
           echo "value=${VERSION}" >> $GITHUB_OUTPUT
           echo "version: ${VERSION}" >> $GITHUB_STEP_SUMMARY
   build:
-    name: bbhx-${{ matrix.release }} on ${{ matrix.os }}-${{ matrix.arch }}
+    name: glass_bbhx-${{ matrix.release }} on ${{ matrix.os }}-${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
     needs:
       - select
@@ -155,11 +155,11 @@ jobs:
       - name: Add core project dependency on plugin
         if: matrix.kind != 'core' && needs.select.outputs.core-suffix == 'true'
         run: |
-          sed -i'' -e 's|#@DEPS_BBHXCORE@|"bbhx-cpu==${{ needs.version.outputs.version }}"|g' pyproject.toml
+          sed -i'' -e 's|#@DEPS_BBHXCORE@|"glass_bbhx-cpu==${{ needs.version.outputs.version }}"|g' pyproject.toml
       - name: Add core project dependency on plugin
         if: matrix.kind != 'core' && needs.select.outputs.core-suffix == 'false'
         run: |
-          sed -i'' -e 's|#@DEPS_BBHXCORE@|"bbhx==${{ needs.version.outputs.version }}"|g' pyproject.toml
+          sed -i'' -e 's|#@DEPS_BBHXCORE@|"glass_bbhx==${{ needs.version.outputs.version }}"|g' pyproject.toml
       # Remove base sources from plugin wheels
       - name: Exclude core package from plugins
         if: matrix.kind != 'core'
@@ -192,7 +192,7 @@ jobs:
           CIBW_CONFIG_SETTINGS: >
             cmake.define.BBHX_WITH_GPU=OFF
           # TODO: check this
-          # CIBW_TEST_COMMAND: python -m bbhx.tests --disable testfile
+          # CIBW_TEST_COMMAND: python -m glass_bbhx.tests --disable testfile
           CIBW_ENVIRONMENT: >
             SETUPTOOLS_SCM_PRETEND_VERSION="${{ needs.version.outputs.version }}"
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macos_ver }}
@@ -208,7 +208,7 @@ jobs:
             cmake.define.BBHX_WITH_GPU=OFF
           CIBW_ENVIRONMENT: >
             SETUPTOOLS_SCM_PRETEND_VERSION="${{ needs.version.outputs.version }}"
-          # CIBW_TEST_COMMAND: python -m bbhx.tests --disable testfile
+          # CIBW_TEST_COMMAND: python -m glass_bbhx.tests --disable testfile
       - name: Build cuda plugin wheels (Linux)
         if: runner.os == 'Linux' && matrix.kind == 'cuda_plugin' && matrix.arch == 'x86_64'
         uses: pypa/cibuildwheel@v2.22.0

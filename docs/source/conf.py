@@ -20,8 +20,8 @@ extensions = [
 ]
 import shutil
 shutil.copy(
-    "../../examples/bbhx_tutorial.ipynb",
-    "bbhx_tutorial.ipynb",)
+    "../../examples/glass_bbhx_tutorial.ipynb",
+    "glass_bbhx_tutorial.ipynb",)
 
 shutil.copy(
     "../../examples/sobbh_tutorial.ipynb",

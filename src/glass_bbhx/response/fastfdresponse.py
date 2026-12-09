@@ -2,7 +2,7 @@
 
 Computes the TDI transfer functions of each ``(l, m)`` mode along its time-frequency track
 t(f) (arXiv:1806.10734, arXiv:2003.00357) with the native ``LISA_response_wrap`` kernel.
-It is the response stage of :class:`bbhx.waveformbuild.BBHWaveformFD`; the global-fit
+It is the response stage of :class:`glass_bbhx.waveformbuild.BBHWaveformFD`; the global-fit
 production runs do not evaluate it.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ import numpy as np
 
 from ..utils.constants import *
 
-from lisatools.detector import EqualArmlengthOrbits, Orbits
+from glass_lisatools.detector import EqualArmlengthOrbits, Orbits
 from ..utils.parallelbase import BBHxParallelModule
 
 class LISATDIResponse(BBHxParallelModule):
@@ -51,16 +51,16 @@ class LISATDIResponse(BBHxParallelModule):
     the ecliptic for the analytic delay to agree with it (true for the packaged LISA
     Analysis Tools orbit files, whose positions are SSB-ecliptic whatever their ``frame``
     label). See the TODOs on the orbital-delay convention in ``Response.cu`` and
-    :meth:`bbhx.waveformbuild.BBHWaveformFD.__call__`.
+    :meth:`glass_bbhx.waveformbuild.BBHWaveformFD.__call__`.
 
     This class has GPU capability.
 
     Args:
         TDItag (str, optional): TDI channels to generate. Options are ``"XYZ"`` and
             ``"AET"``; any value other than ``"XYZ"`` gives ``"AET"``. Default ``"AET"``.
-        orbits: LISA Analysis Tools orbit object (:class:`~lisatools.detector.Orbits`);
+        orbits: LISA Analysis Tools orbit object (:class:`~glass_lisatools.detector.Orbits`);
             its backend flavor must match this class's (asserted). Default
-            ``None`` builds :class:`~lisatools.detector.EqualArmlengthOrbits` with default
+            ``None`` builds :class:`~glass_lisatools.detector.EqualArmlengthOrbits` with default
             backend resolution, which can pick a different flavor than ``force_backend``;
             pass orbits explicitly (e.g. ``ESAOrbits(force_backend="cpu")``).
         rescaled: If ``True``, drop the overall TDI prefactors (``2i sin(2x) e^{2ix}`` for
@@ -74,7 +74,7 @@ class LISATDIResponse(BBHxParallelModule):
             ``NotImplementedError``). This is left in for future compatibility.
             Default ``0``.
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
 
@@ -98,9 +98,9 @@ class LISATDIResponse(BBHxParallelModule):
     Example:
         .. code-block:: python
 
-            from lisatools.detector import ESAOrbits
-            from bbhx.response.fastfdresponse import LISATDIResponse
-            from bbhx.waveforms.phenomhm import PhenomHMAmpPhase
+            from glass_lisatools.detector import ESAOrbits
+            from glass_bbhx.response.fastfdresponse import LISATDIResponse
+            from glass_bbhx.waveforms.phenomhm import PhenomHMAmpPhase
 
             phenomhm = PhenomHMAmpPhase(force_backend="cpu")
             phenomhm(1e6, 5e5, 0.2, 0.4, 5.5e26, 0.0, 0.0, 3e6, 1024)
@@ -153,8 +153,8 @@ class LISATDIResponse(BBHxParallelModule):
     
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def response_gen(self):
@@ -170,8 +170,8 @@ class LISATDIResponse(BBHxParallelModule):
     def orbits(self) -> Orbits:
         """Orbit object read by the response kernel (through ``orbits.pycppdetector``).
 
-        Setting ``None`` builds :class:`~lisatools.detector.EqualArmlengthOrbits`; a value
-        that is not a :class:`~lisatools.detector.Orbits` raises ``ValueError``. The setter
+        Setting ``None`` builds :class:`~glass_lisatools.detector.EqualArmlengthOrbits`; a value
+        that is not a :class:`~glass_lisatools.detector.Orbits` raises ``ValueError``. The setter
         configures the orbits (``_ensure_configured``) and asserts that their backend
         flavor equals this object's.
         """
@@ -196,7 +196,7 @@ class LISATDIResponse(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: the citation strings (``katz_citations``, ...) are no
-            longer defined in this module (``bbhx.utils.citations`` was removed).
+            longer defined in this module (``glass_bbhx.utils.citations`` was removed).
         """
         return katz_citations + marsat_1 + marsat_2
 
@@ -331,9 +331,9 @@ class LISATDIResponse(BBHxParallelModule):
             phi_ref (float or xp.ndarray): Reference phase. **Note**:
                 The response function rotates the source by ``phi_ref`` (it enters the
                 spin-weighted spherical harmonics ``Y_lm(inc, phi_ref)``). For this reason,
-                the main waveform functions (e.g. :class:`bbhx.waveformbuild.BBHWaveformFD`)
+                the main waveform functions (e.g. :class:`glass_bbhx.waveformbuild.BBHWaveformFD`)
                 provide ``phi_ref = 0.0`` into the source-frame scaled waveform generators
-                (e.g. :class:`bbhx.waveforms.phenomhm.PhenomHMAmpPhase`). This allows
+                (e.g. :class:`glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase`). This allows
                 the reference phase to be applied here in the response.
             length (int): Number of frequencies per binary and mode (the chunk size of the
                 flat arrays).
@@ -350,7 +350,7 @@ class LISATDIResponse(BBHxParallelModule):
             out_buffer (xp.ndarray, optional): Flat buffer holding the waveform and filled by
                 the response, ``nparams * num_bin_all * num_modes * length`` entries with
                 ``nparams = 9`` (amplitude first, the layout of
-                :class:`~bbhx.waveformbuild.BBHWaveformFD`) or ``8`` (no amplitude). When
+                :class:`~glass_bbhx.waveformbuild.BBHWaveformFD`) or ``8`` (no amplitude). When
                 ``phase`` / ``tf`` are not given, they are read from it. Default ``None``.
             adjust_phase (bool, optional): If ``True``, write the delay-adjusted phase back
                 into the given ``phase`` array (only when ``phase`` and ``tf`` are given).
@@ -558,7 +558,7 @@ class LISATDIResponse(BBHxParallelModule):
             # LISA_response_wrap (pybind11, post-Phase-BBHx.pybind.bulk) takes the
             # OrbitsWrap pybind11 instance, not the high-level Python
             # Orbits class -- the wrap is exposed as `self.orbits.pycppdetector`.
-            # Prior Cython binding used gpubackendtools.wrapper which extracted
+            # Prior Cython binding used glass_gpubackendtools.wrapper which extracted
             # `.ptr` from the Python Orbits object.
             self.orbits.pycppdetector,
         )

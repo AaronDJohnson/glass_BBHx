@@ -1,0 +1,4 @@
+# Written by glassify.py. This tree is generated: do not edit it by hand.
+upstream_url = https://github.com/lisa-analysis-tools/BBHx
+upstream_commit = 3673c2cd6a476a09d9205690abe0e096c8efcd31
+glassify_version = 1

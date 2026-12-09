@@ -21,7 +21,7 @@
   between the solar-system-barycenter (SSB) ECLIPTIC frame and the LISA constellation frame
   (analytic circular-orbit model, arXiv:2003.00357). In the global-fit runs they are called
   by the LISA Analysis Tools MBH sky-mode move
-  (``lisatools.sampling.moves.skymodehop.LISAFrameMap``), which first rotates the run's
+  (``glass_lisatools.sampling.moves.skymodehop.LISAFrameMap``), which first rotates the run's
   ICRS sky to ecliptic.
 - :func:`tLfromSSBframe` / :func:`tSSBfromLframe`: the time retardation alone.
 - :func:`mbh_sky_mode_transform`: the 8 LISA-frame sky modes of an MBH posterior.
@@ -50,7 +50,7 @@ def mT_q(mT, q):
     Convention: ``q = m2 / m1 <= 1``, so ``m1 = mT / (1 + q) >= m2 = mT q / (1 + q)``. A
     ``q > 1`` returns the two masses in swapped order (``m1 < m2``). The stock LISA Analysis
     Tools MBH sampling basis uses the inverse ratio ``Q = m1 / m2 >= 1`` instead
-    (``lisatools.globalfit.stock.erebor.transforms.mT_Q``).
+    (``glass_lisatools.globalfit.stock.erebor.transforms.mT_Q``).
 
     Args:
         mT (float or np.ndarray): Total mass ``m1 + m2`` (solar masses in BBHx; any unit
@@ -61,7 +61,7 @@ def mT_q(mT, q):
         tuple: ``(m1, m2)``, in the unit and broadcast shape of the inputs.
 
     Example:
-        >>> from bbhx.utils.transform import mT_q
+        >>> from glass_bbhx.utils.transform import mT_q
         >>> mT_q(3.0, 0.5)
         (2.0, 1.0)
     """
@@ -80,7 +80,7 @@ def m1_m2_to_mT_q(m1, m2):
         ``m1 >= m2``).
 
     Example:
-        >>> from bbhx.utils.transform import m1_m2_to_mT_q
+        >>> from glass_bbhx.utils.transform import m1_m2_to_mT_q
         >>> m1_m2_to_mT_q(2.0, 1.0)
         (3.0, 0.5)
     """
@@ -199,7 +199,7 @@ def LISA_to_SSB(tL, lambdaL, betaL, psiL, t0=0.0):
 
     The parameters that are converted are the reference time, ecliptic latitude,
     ecliptic longitude, and polarization angle. The returned angles are SSB
-    ECLIPTIC; rotate them to ICRS (``lisatools.sources.utils.ecliptic_to_icrs``) for the
+    ECLIPTIC; rotate them to ICRS (``glass_lisatools.sources.utils.ecliptic_to_icrs``) for the
     global-fit run frame.
 
     Originally from Sylvain Marsat. For more information and citation, see
@@ -222,7 +222,7 @@ def LISA_to_SSB(tL, lambdaL, betaL, psiL, t0=0.0):
         ``[0, pi)`` (rad).
 
     Example:
-        >>> from bbhx.utils.transform import LISA_to_SSB, SSB_to_LISA
+        >>> from glass_bbhx.utils.transform import LISA_to_SSB, SSB_to_LISA
         >>> tL, lamL, betaL, psiL = SSB_to_LISA(1.0e7, 1.0, 0.3, 0.5)
         >>> tSSB, lam, beta, psi = LISA_to_SSB(tL, lamL, betaL, psiL)
         >>> round(float(lam), 6), round(float(beta), 6), round(float(psi), 6)
@@ -291,7 +291,7 @@ def SSB_to_LISA(tSSB, lambdaSSB, betaSSB, psiSSB, t0=0.0):
     The inputs are SSB ECLIPTIC angles. A sky given in ICRS (the global-fit run frame:
     right ascension, declination, ICRS polarization) must be rotated to ecliptic first, as
     the LISA Analysis Tools MBH sky-mode move does with
-    ``lisatools.sources.utils.icrs_to_ecliptic`` before calling this function.
+    ``glass_lisatools.sources.utils.icrs_to_ecliptic`` before calling this function.
 
     **Frame definition** (verified 2026-10 against the LISA Analysis Tools
     time-domain response on the stock equal-arm and ESA orbits):
@@ -310,7 +310,7 @@ def SSB_to_LISA(tSSB, lambdaSSB, betaSSB, psiSSB, t0=0.0):
     - ``psiL = psiSSB + chi`` where ``chi`` is the rotation (about the line
       of sight) from the ecliptic local north to the LISA-frame local north
       at the source -- the same convention as the ICRS <-> ecliptic
-      polarization rotation in ``lisatools.sources.utils``;
+      polarization rotation in ``glass_lisatools.sources.utils``;
     - ``tL`` is the retarded time at the constellation center
       (:func:`tLfromSSBframe`).
 
@@ -335,7 +335,7 @@ def SSB_to_LISA(tSSB, lambdaSSB, betaSSB, psiSSB, t0=0.0):
         polarization in ``[0, pi)`` (rad).
 
     Example:
-        >>> from bbhx.utils.transform import SSB_to_LISA
+        >>> from glass_bbhx.utils.transform import SSB_to_LISA
         >>> tL, lamL, betaL, psiL = SSB_to_LISA(1.0e7, 1.0, 0.3, 0.5)
     """
     t0 = t0 * YRSID_SI
@@ -440,7 +440,7 @@ def mbh_sky_mode_transform(
 
     Example:
         >>> import numpy as np
-        >>> from bbhx.utils.transform import mbh_sky_mode_transform
+        >>> from glass_bbhx.utils.transform import mbh_sky_mode_transform
         >>> coords = np.array([[0.4, 3.42, 0.6, 1.0]])  # inc, lam_L, beta_L, psi_L
         >>> ind_map = dict(inc=0, lam=1, beta=2, psi=3)
         >>> mbh_sky_mode_transform(coords, ind_map=ind_map, kind="both").shape

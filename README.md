@@ -1,21 +1,21 @@
-# GPU-Accelerated Black Hole Binary Waveforms (`bbhx`)
+# GPU-Accelerated Black Hole Binary Waveforms (`glass_bbhx`)
 
 **Designed for LISA data analysis of Massive Black Hole Binaries.**
 
 
 This package implements GPU/CPU agnostic Massive Black Hole Binary waveforms and likelihood computations from [arXiv:2005.01827](https://arxiv.org/abs/2005.01827) and [arXiv:2111.01064](https://arxiv.org/abs/2111.01064). The various parts of this package are arranged to be modular as waveform or response changes or improvements are made. The main modules are:
 
-- frequency-domain waveforms (PhenomHM / PhenomD, `bbhx.waveforms.phenomhm`);
-- the fast frequency-domain LISA response (`bbhx.response.fastfdresponse`);
-- waveform building (`bbhx.waveformbuild.BBHWaveformFD`);
-- likelihoods (`bbhx.likelihood`: direct and heterodyned);
-- time-domain TDI-on-the-fly generators for MBHs (`bbhx.mbhtdionfly`, using the external [phentax](https://github.com/asantini29/phentax) model) and for stellar-origin BBHs (`bbhx.sobbhtdionfly`);
-- the SOBBH chunked-heterodyne WDM likelihood (`bbhx.sobbhcomps`) and its native kernels;
+- frequency-domain waveforms (PhenomHM / PhenomD, `glass_bbhx.waveforms.phenomhm`);
+- the fast frequency-domain LISA response (`glass_bbhx.response.fastfdresponse`);
+- waveform building (`glass_bbhx.waveformbuild.BBHWaveformFD`);
+- likelihoods (`glass_bbhx.likelihood`: direct and heterodyned);
+- time-domain TDI-on-the-fly generators for MBHs (`glass_bbhx.mbhtdionfly`, using the external [phentax](https://github.com/asantini29/phentax) model) and for stellar-origin BBHs (`glass_bbhx.sobbhtdionfly`);
+- the SOBBH chunked-heterodyne WDM likelihood (`glass_bbhx.sobbhcomps`) and its native kernels;
 - utilities (SSB <-> LISA frame transforms, constants, backends).
 
 Please see the [documentation](https://lisa-analysis-tools.github.io/BBHx/) for further information on these modules. The code can be found on Github [here](https://github.com/lisa-analysis-tools/BBHx).
 
-This package is a part of the LISA Analysis Tools environment. Generic LISA infrastructure (orbits, TDI configuration, the time-domain response, WDM / FD domains, sensitivity curves) comes from [LISA Analysis Tools](https://github.com/lisa-analysis-tools/lisa-analysis-tools) (`lisaanalysistools`), and the backend machinery from `gpubackendtools`. Physical constants come from `lisaconstants`.
+This package is a part of the LISA Analysis Tools environment. Generic LISA infrastructure (orbits, TDI configuration, the time-domain response, WDM / FD domains, sensitivity curves) comes from [LISA Analysis Tools](https://github.com/lisa-analysis-tools/lisa-analysis-tools) (`glass_lisaanalysistools`), and the backend machinery from `glass_gpubackendtools`. Physical constants come from `lisaconstants`.
 
 If you use this software please cite [arXiv:2005.01827](https://arxiv.org/abs/2005.01827), [arXiv:2111.01064](https://arxiv.org/abs/2111.01064), and the associated [Zenodo page](https://zenodo.org/records/17195311). Please also cite any constituent parts used, like the response function or waveforms. The papers for each class are listed in its docstring. (The classes' `citation` properties currently raise `NameError`: the citation module they read was removed.)
 
@@ -25,31 +25,31 @@ If you use this software please cite [arXiv:2005.01827](https://arxiv.org/abs/20
 Detailed installation instructions can be found in the [documentation](https://lisa-analysis-tools.github.io/BBHx/).
 Below is a quick set of instructions to install the BBHx package on CPUs and GPUs.
 
-To install the latest version of `bbhx` using `pip`, simply run:
+To install the latest version of `glass_bbhx` using `pip`, simply run:
 
 ```sh
 # For CPU-only version
-pip install bbhx
+pip install glass_bbhx
 
 # For GPU-enabled versions with CUDA 11.Y.Z
-pip install bbhx-cuda11x
+pip install glass_bbhx-cuda11x
 
 # For GPU-enabled versions with CUDA 12.Y.Z
-pip install bbhx-cuda12x
+pip install glass_bbhx-cuda12x
 ```
 
 The CUDA 13 backend (`cuda13x`) is not published as a wheel. A source build with a
 CUDA 13 toolkit builds it (see "Installing from sources" below).
 
 To use the time-domain MBH TDI-on-the-fly generator
-(`bbhx.mbhtdionfly.MBHTDIonFly`), you also need the
+(`glass_bbhx.mbhtdionfly.MBHTDIonFly`), you also need the
 [phentax](https://github.com/asantini29/phentax) waveform package
 (IMRPhenomTHM). It is not published on PyPI, so install it through the
 `phentax` extra (which pulls it from GitHub) or directly:
 
 ```sh
-# Via the extra (from a source/git install of bbhx)
-pip install 'bbhx[phentax]'
+# Via the extra (from a source/git install of glass_bbhx)
+pip install 'glass_bbhx[phentax]'
 
 # Or directly
 pip install git+https://github.com/asantini29/phentax.git
@@ -65,33 +65,33 @@ $ nvidia-smi
 ...
 ```
 
-You may also install `bbhx` directly using conda (including on Windows)
+You may also install `glass_bbhx` directly using conda (including on Windows)
 as well as its CUDA 12.x plugin (only on Linux). It is strongly advised to:
 
 1. Ensure that your conda environment makes sole use of the `conda-forge` channel
-2. Install `bbhx` directly when building your conda environment, not afterwards
+2. Install `glass_bbhx` directly when building your conda environment, not afterwards
 
 ```sh
 # For CPU-only version, on either Linux, macOS or Windows:
-conda create --name bbhx_cpu -c conda-forge --override-channels python=3.12 bbhx
-conda activate bbhx_cpu
+conda create --name glass_bbhx_cpu -c conda-forge --override-channels python=3.12 glass_bbhx
+conda activate glass_bbhx_cpu
 
 # For CUDA 12.x version, only on Linux
-conda create --name bbhx_cuda -c conda-forge --override-channels python=3.12 bbhx-cuda12x
-conda activate bbhx_cuda
+conda create --name glass_bbhx_cuda -c conda-forge --override-channels python=3.12 glass_bbhx-cuda12x
+conda activate glass_bbhx_cuda
 ```
 
 Now, in a python file or notebook:
 
 ```py3
-import bbhx
+import glass_bbhx
 ```
 
 You may check the currently available backends:
 
 ```py3
 >>> for backend in ["cpu", "cuda11x", "cuda12x", "cuda13x"]:
-...     status = "available" if bbhx.has_backend(backend) else "unavailable"
+...     status = "available" if glass_bbhx.has_backend(backend) else "unavailable"
 ...     print(f" - Backend '{backend}': {status}")
  - Backend 'cpu': available
  - Backend 'cuda11x': unavailable
@@ -99,16 +99,16 @@ You may check the currently available backends:
  - Backend 'cuda13x': unavailable
 ```
 
-`bbhx.has_backend` accepts these flavor names (or the full `bbhx_<flavor>` names). It
+`glass_bbhx.has_backend` accepts these flavor names (or the full `glass_bbhx_<flavor>` names). It
 does not accept the `cuda` / `gpu` aliases: it raises `ValueError` for them. For
-`bbhx.get_backend` and for the `force_backend` argument of the compute classes, `cuda`
+`glass_bbhx.get_backend` and for the `force_backend` argument of the compute classes, `cuda`
 (and its alias `gpu`) means the first available of `cuda13x`, `cuda12x` and `cuda11x`.
 
-If you expected a backend to be available but it is not, call `bbhx.get_backend` with its
-name, e.g. `bbhx.get_backend("cuda12x")`. The exception it raises is chained to the
+If you expected a backend to be available but it is not, call `glass_bbhx.get_backend` with its
+name, e.g. `glass_bbhx.get_backend("cuda12x")`. The exception it raises is chained to the
 original import error, which names the missing piece. A BBHx backend needs three native
-modules of the same flavor (`bbhx_backend_<flavor>`, `lisatools_backend_<flavor>` and
-`gbt_backend_<flavor>`), and a CUDA backend also needs `cupy`.
+modules of the same flavor (`glass_bbhx_backend_<flavor>`, `glass_lisatools_backend_<flavor>` and
+`glass_gbt_backend_<flavor>`), and a CUDA backend also needs `cupy`.
 
 Once BBHx is working and the expected backends are selected, check out the [examples notebooks](https://github.com/lisa-analysis-tools/BBHx/tree/master/examples/)
 on how to start with this software. The LISA Analysis Tools Workshop tutorials
@@ -121,13 +121,13 @@ on how to start with this software. The LISA Analysis Tools Workshop tutorials
 To install this software from source, you will need:
 
 - A C++ compiler (g++, clang++, ...)
-- Python 3.12 or newer. BBHx itself declares `>=3.9`, but its `lisaanalysistools`
+- Python 3.12 or newer. BBHx itself declares `>=3.9`, but its `glass_lisaanalysistools`
   dependency requires `>=3.12`.
-- The build requirements listed in `pyproject.toml`, in particular `gpubackendtools`,
-  `lisaanalysistools` and `nanobind==2.12.0` (pip installs them in its isolated build
+- The build requirements listed in `pyproject.toml`, in particular `glass_gpubackendtools`,
+  `glass_lisaanalysistools` and `nanobind==2.12.0` (pip installs them in its isolated build
   environment unless you pass `--no-build-isolation`). The build compiles sources and
-  headers taken from the installed `lisaanalysistools` (e.g. `Detector.cu`,
-  `lat_tdi_on_the_fly.cu`) and `gpubackendtools` (`Interpolate.cu`) packages into
+  headers taken from the installed `glass_lisaanalysistools` (e.g. `Detector.cu`,
+  `lat_tdi_on_the_fly.cu`) and `glass_gpubackendtools` (`Interpolate.cu`) packages into
   BBHx's native module.
 
 Some installation steps require the external library `LAPACK` along with its C-bindings provided by `LAPACKE`.
@@ -168,14 +168,14 @@ Now create an environment (these instructions work for all platforms, but some
 adjustments may be needed):
 
 ```
-conda create -n bbhx_env -y -c conda-forge --override-channels \
+conda create -n glass_bbhx_env -y -c conda-forge --override-channels \
     python=3.12 cxx-compiler pkgconfig conda-forge/label/lapack_rc::liblapacke
 ```
 
 activate the environment
 
 ```
-conda activate bbhx_env
+conda activate glass_bbhx_env
 ```
 
 Then we can install locally for development:
@@ -191,20 +191,20 @@ installer `install.sh` of the
 [LISA Analysis Tools repository](https://github.com/lisa-analysis-tools/lisa-analysis-tools)
 clones and installs the whole stack side by side. It installs BBHx (branch `dev`) with
 `pip install --no-build-isolation -e .`, so that the build uses the
-already installed development versions of `gpubackendtools` and `lisaanalysistools`.
+already installed development versions of `glass_gpubackendtools` and `glass_lisaanalysistools`.
 
 ### Installation instructions using conda on GPUs and linux
 Below is a quick set of instructions to install the BBHx package on GPUs and linux.
 
 ```sh
-conda create -n bbhx_env -c conda-forge bbhx-cuda12x python=3.12
-conda activate bbhx_env
+conda create -n glass_bbhx_env -c conda-forge glass_bbhx-cuda12x python=3.12
+conda activate glass_bbhx_env
 ```
 
 Test the installation device by running python
 ```python
-import bbhx
-bbhx.get_backend("cuda12x")
+import glass_bbhx
+glass_bbhx.get_backend("cuda12x")
 ```
 
 ### Running the installation
@@ -238,10 +238,10 @@ package name when installing it. E.g:
 
 ```sh
 # For CPU-only version with testing enabled
-pip install bbhx[testing]
+pip install glass_bbhx[testing]
 
 # For GPU version with CUDA 12.Y and testing enabled
-pip install bbhx-cuda12x[testing]
+pip install glass_bbhx-cuda12x[testing]
 
 # For from-source install with testing enabled
 git clone https://github.com/lisa-analysis-tools/BBHx.git
@@ -263,7 +263,7 @@ OK
 
 Please read [CONTRIBUTING.md](https://github.com/lisa-analysis-tools/BBHx/blob/dev/CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests to us.
 
-If you want to develop BBHx and produce documentation, install `bbhx` from source with the `[doc]` label and in `editable` mode:
+If you want to develop BBHx and produce documentation, install `glass_bbhx` from source with the `[doc]` label and in `editable` mode:
 
 ```
 $ git clone https://github.com/lisa-analysis-tools/BBHx.git
@@ -273,7 +273,7 @@ pip install -e '.[doc,testing]'
 
 This will install the packages needed to build the documentation (`sphinx`, `sphinx-rtd-theme`, `sphinx-tippy`, `myst-parser`, `nbsphinx`, `pypandoc`, `ipython`, `ipykernel`, `ipywidgets`) and to run the tests.
 
-The documentation source files are in `docs/source`. To compile the documentation locally, change to the `docs` directory and run `make html`. The tutorial notebooks are copied from `examples/` at build time. Some API pages import optional packages: `jax` for the JAX SOBBH source, and `eryn` (the `[sampling]` extra) for `bbhx.mbhphentax`.
+The documentation source files are in `docs/source`. To compile the documentation locally, change to the `docs` directory and run `make html`. The tutorial notebooks are copied from `examples/` at build time. Some API pages import optional packages: `jax` for the JAX SOBBH source, and `glass_eryn` (the `[sampling]` extra) for `glass_bbhx.mbhphentax`.
 
 ## Versioning
 

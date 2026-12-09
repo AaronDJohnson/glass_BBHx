@@ -1,4 +1,4 @@
-# Tests for bbhx.mbhtdionfly (time-domain MBH TDI on the fly)
+# Tests for glass_bbhx.mbhtdionfly (time-domain MBH TDI on the fly)
 
 # Copyright (C) 2026 Michael L. Katz
 #
@@ -19,7 +19,7 @@ import unittest
 
 import numpy as np
 
-from bbhx.mbhtdionfly import MBHTDIonFly
+from glass_bbhx.mbhtdionfly import MBHTDIonFly
 
 try:
     from phentax.waveform import IMRPhenomTHM
@@ -34,17 +34,17 @@ class MBHTDIonFlyConstructionTest(unittest.TestCase):
         # construction does not touch the waveform generator, so a
         # placeholder is fine here
         gen = MBHTDIonFly(None, None, None, 2.5, 1.0e6, 0.0, force_backend="cpu")
-        self.assertEqual(gen.backend.name, "bbhx_cpu")
+        self.assertEqual(gen.backend.name, "glass_bbhx_cpu")
         self.assertEqual(gen.response_backend, "cpu")
         self.assertAlmostEqual(gen.sampling_frequency, 1 / 2.5)
 
 
-@unittest.skipUnless(phentax_available, "phentax not installed (pip install 'bbhx[phentax]')")
+@unittest.skipUnless(phentax_available, "phentax not installed (pip install 'glass_bbhx[phentax]')")
 class MBHTDIonFlyWaveformTest(unittest.TestCase):
     def test_time_domain_tdi(self):
         from lisaconstants import ASTRONOMICAL_YEAR
-        from lisatools.detector import EqualArmlengthOrbits
-        from lisatools.response.tdiconfig import TDIConfig
+        from glass_lisatools.detector import EqualArmlengthOrbits
+        from glass_lisatools.response.tdiconfig import TDIConfig
 
         Tobs = ASTRONOMICAL_YEAR / 12
         dt = 2.5

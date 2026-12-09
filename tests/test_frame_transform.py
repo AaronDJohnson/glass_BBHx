@@ -1,4 +1,4 @@
-"""SSB <-> LISA-frame transforms (``bbhx.utils.transform``).
+"""SSB <-> LISA-frame transforms (``glass_bbhx.utils.transform``).
 
 Checks the frame definition against geometry that is independent of the
 closed-form expressions: the constellation normal and center position read
@@ -11,8 +11,8 @@ import warnings
 
 import numpy as np
 
-from bbhx.utils.constants import C_SI, ConstOmega, YRSID_SI
-from bbhx.utils.transform import (
+from glass_bbhx.utils.constants import C_SI, ConstOmega, YRSID_SI
+from glass_bbhx.utils.transform import (
     LISA_to_SSB,
     SSB_to_LISA,
     tLfromSSBframe,
@@ -111,9 +111,9 @@ class FrameTransformTest(unittest.TestCase):
 
     def test_z_axis_is_the_equal_arm_orbit_normal(self):
         try:
-            from lisatools.detector import EqualArmlengthOrbits
+            from glass_lisatools.detector import EqualArmlengthOrbits
         except ImportError:  # pragma: no cover
-            self.skipTest("lisatools orbits unavailable")
+            self.skipTest("glass_lisatools orbits unavailable")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             orb = EqualArmlengthOrbits(force_backend="cpu", frame="ecliptic")

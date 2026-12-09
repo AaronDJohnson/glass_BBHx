@@ -1,1 +1,1 @@
-add_subdirectory(bbhx)
+add_subdirectory(glass_bbhx)

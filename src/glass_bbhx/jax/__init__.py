@@ -2,7 +2,7 @@
 
 Absorbed from ``fastlisaresponse.jax`` at Phase 3G of the sprint reorg.
 Generic LISA-physics JAX (response, orbits, WDM) lives in
-:mod:`lisatools.jax`. Subpackage import is gated on ``import jax``.
+:mod:`glass_lisatools.jax`. Subpackage import is gated on ``import jax``.
 """
 from __future__ import annotations
 

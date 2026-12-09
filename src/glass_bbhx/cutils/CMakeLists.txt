@@ -14,11 +14,11 @@ get_target_property(BBHX_WITH_GPU bbhx WITH_GPU)
 
 # Locate the gpubackendtools cutils directory so we can find gbt_global.h /
 # common helpers that the LISAanalysistools Detector.cu pulls in.
-# Mirrors how GBGPU/src/gbgpu/cutils/CMakeLists.txt does it.
+# Mirrors how GBGPU/src/glass_gbgpu/cutils/CMakeLists.txt does it.
 execute_process(
   COMMAND "${Python_EXECUTABLE}" -c "if True:
-    import gpubackendtools
-    print(gpubackendtools.__file__.split('__init__.py')[0] + 'cutils')"
+    import glass_gpubackendtools
+    print(glass_gpubackendtools.__file__.split('__init__.py')[0] + 'cutils')"
   OUTPUT_VARIABLE GBT_CUTILS
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
@@ -41,8 +41,8 @@ include(${GBT_CMAKE_TOOLS})
 # than downloading them from GitHub main.
 execute_process(
   COMMAND "${Python_EXECUTABLE}" -c "if True:
-    import lisatools
-    print(lisatools.__file__.split('__init__.py')[0] + 'cutils')"
+    import glass_lisatools
+    print(glass_lisatools.__file__.split('__init__.py')[0] + 'cutils')"
   OUTPUT_VARIABLE LISATOOLS_CUTILS
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
@@ -73,10 +73,10 @@ function(apply_cpu_backend_common_options libname)
   set_property(
     TARGET ${target_name}
     PROPERTY LIBRARY_OUTPUT_DIRECTORY
-             "${BACKEND_BASE_OUTPUT_DIRECTORY}/bbhx_backend_cpu")
+             "${BACKEND_BASE_OUTPUT_DIRECTORY}/glass_bbhx_backend_cpu")
   set_property(TARGET ${target_name} PROPERTY OUTPUT_NAME ${libname})
 
-  install(TARGETS ${target_name} DESTINATION bbhx_backend_cpu)
+  install(TARGETS ${target_name} DESTINATION glass_bbhx_backend_cpu)
 
   get_target_property(BBHX_CXX_MARCH_OPT bbhx CXX_MARCH)
   if(BBHX_CXX_MARCH_OPT)
@@ -98,7 +98,7 @@ endfunction()
 # * Defines the LIBRARY_OUTPUT_DIRECTORY property
 # * Defines the OUTPUT_NAME property
 # * Installs the target in the GPU backend directory (e.g.
-#   'bbhx_backend_cuda12x')
+#   'glass_bbhx_backend_cuda12x')
 # * Ensures the target includes the NumPy header directory
 # * Disable NumPy deprecated API
 # * Ensures the target links against CUDA libraries (cuBLAS, cuSPARSE, ...)
@@ -107,7 +107,7 @@ endfunction()
 # Usage example: apply_gpu_backend_common_options(pymatmul)
 function(apply_gpu_backend_common_options libname)
   set(target_name "bbhx_gpu_${libname}")
-  set(backend_name "bbhx_backend_cuda${CUDAToolkit_VERSION_MAJOR}x")
+  set(backend_name "glass_bbhx_backend_cuda${CUDAToolkit_VERSION_MAJOR}x")
   set_property(
     TARGET ${target_name}
     PROPERTY LIBRARY_OUTPUT_DIRECTORY
@@ -286,7 +286,7 @@ if(BBHX_WITH_CPU)
   # cbbhx CPU build: one .so per backend wheel containing the pybind11
   # binding + every BBHx-local .cu + LAT's Detector.cu, mirroring LAT's
   # `lisaanalysistools_cpu_pycppdetector` layout.
-  nanobind_add_module(bbhx_cpu_cbbhx
+  nanobind_add_module(bbhx_cpu_cbbhx NB_DOMAIN glass
     binding_bbhx.cxx
     PhenomHMWaveform.cxx
     Interpolate.cxx     # GBT's Interpolate.cu, copied via the rule above
@@ -315,7 +315,7 @@ endif()
 
 if(BBHX_WITH_GPU)
   # cbbhx GPU build: same layout, .cu sources compiled directly by nvcc.
-  nanobind_add_module(bbhx_gpu_cbbhx
+  nanobind_add_module(bbhx_gpu_cbbhx NB_DOMAIN glass
     binding_bbhx.cxx
     PhenomHMWaveform.cu
     "${GBT_CUTILS}/Interpolate.cu"       # GBT-owned cubic-spline solver

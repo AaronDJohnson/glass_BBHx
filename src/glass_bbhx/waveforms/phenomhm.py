@@ -24,8 +24,8 @@
 :class:`PhenomHMAmpPhase` evaluates, per binary, per harmonic and per frequency, the
 amplitude, the phase and the time-frequency correspondence t(f) of PhenomHM (or PhenomD,
 the (2,2) mode alone) with the native ``waveform_amp_phase_wrap`` kernel. It is the source
-stage of :class:`bbhx.waveformbuild.BBHWaveformFD`. The PhenomD ringdown / damping
-frequencies come from the QNM tables of :mod:`bbhx.waveforms.ringdownphenomd`.
+stage of :class:`glass_bbhx.waveformbuild.BBHWaveformFD`. The PhenomD ringdown / damping
+frequencies come from the QNM tables of :mod:`glass_bbhx.waveforms.ringdownphenomd`.
 """
 
 import numpy as np
@@ -57,7 +57,7 @@ class PhenomHMAmpPhase(BBHxParallelModule):
 
     Args:
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
         run_phenomd (bool, optional): If ``True``, run the PhenomD
@@ -101,8 +101,8 @@ class PhenomHMAmpPhase(BBHxParallelModule):
     Example:
         .. code-block:: python
 
-            from bbhx.waveforms.phenomhm import PhenomHMAmpPhase
-            from bbhx.utils.constants import PC_SI, YRSID_SI
+            from glass_bbhx.waveforms.phenomhm import PhenomHMAmpPhase
+            from glass_bbhx.utils.constants import PC_SI, YRSID_SI
 
             phenomhm = PhenomHMAmpPhase(run_phenomd=False, force_backend="cpu")
             # m1, m2 [Msun], chi1z, chi2z, distance [m], phi_ref, f_ref, t_ref [s], length
@@ -154,8 +154,8 @@ class PhenomHMAmpPhase(BBHxParallelModule):
     
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def waveform_gen(self) -> callable:
@@ -178,7 +178,7 @@ class PhenomHMAmpPhase(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: the citation strings (``katz_citations``, ...) are no
-            longer defined in this module (``bbhx.utils.citations`` was removed).
+            longer defined in this module (``glass_bbhx.utils.citations`` was removed).
         """
         return katz_citations + phenomhm_citation + phenomd_citations
 
@@ -363,7 +363,7 @@ class PhenomHMAmpPhase(BBHxParallelModule):
                 ``|chi2z| <= 1``.
             distance (float or np.ndarray): Luminosity distance in metres.
             phi_ref (float or np.ndarray): Accepted but NOT used: the kernel runs with zero
-                reference phase (:class:`~bbhx.waveformbuild.BBHWaveformFD` applies
+                reference phase (:class:`~glass_bbhx.waveformbuild.BBHWaveformFD` applies
                 ``phi_ref`` in the response).
             f_ref (float or np.ndarray): Reference frequency (Hz). Passed to the kernel but
                 currently IGNORED: the kernel always uses the peak frequency of the PhenomD
@@ -379,7 +379,7 @@ class PhenomHMAmpPhase(BBHxParallelModule):
                 :attr:`waveform_carrier`, layout ``(nparams, num_bin_all, num_modes,
                 length)``; the first 3 slots (amplitude, phase, t(f)) are filled. Use
                 ``nparams = 9`` to share it with
-                :class:`~bbhx.response.fastfdresponse.LISATDIResponse`. Its size is not
+                :class:`~glass_bbhx.response.fastfdresponse.LISATDIResponse`. Its size is not
                 checked. Default ``None``.
             modes (list, optional): ``(l, m)`` tuples, a subset of
                 :attr:`allowable_modes`. Default ``None``: PhenomHM

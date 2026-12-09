@@ -46,5 +46,5 @@ jobs:
       #     python -m pip install coverage[toml]
       # - name: Run module tests & show coverage results
       #   run: |
-      #     coverage run --source=bbhx -m unittest discover
+      #     coverage run --source=glass_bbhx -m unittest discover
       #     coverage report -m

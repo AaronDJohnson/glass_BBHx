@@ -24,7 +24,7 @@
 - :class:`NewHeterodynedLikelihood`: GPU-only multi-reference / multi-data-set variant.
 - :func:`searchsorted2d_vec`: row-wise ``searchsorted`` helper.
 
-The templates come from :class:`bbhx.waveformbuild.BBHWaveformFD` (or any generator with
+The templates come from :class:`glass_bbhx.waveformbuild.BBHWaveformFD` (or any generator with
 the same call signature and output layout). Not used by the global-fit production runs.
 """
 
@@ -33,7 +33,7 @@ import numpy as np
 from .utils.constants import *
 from .utils.parallelbase import BBHxParallelModule
 
-from lisatools.sensitivity import SensitivityMatrix, AET1SensitivityMatrix
+from glass_lisatools.sensitivity import SensitivityMatrix, AET1SensitivityMatrix
 
 
 class Likelihood(BBHxParallelModule):
@@ -60,7 +60,7 @@ class Likelihood(BBHxParallelModule):
         template_gen (obj): Waveform generator called as
             ``template_gen(*params, freqs=data_freqs, fill=False, direct=False, **kw)``
             that returns ``(template_channels, start_inds, lengths)`` and exposes
-            ``num_bin_all``, e.g. :class:`bbhx.waveformbuild.BBHWaveformFD`.
+            ``num_bin_all``, e.g. :class:`glass_bbhx.waveformbuild.BBHWaveformFD`.
         data_freqs (xp.ndarray): Frequencies for the data stream (Hz), 1D. ``data_freqs``
             should be a numpy (cupy) array if running on the CPU (GPU).
         data_channels (xp.ndarray): Complex data stream, shape
@@ -69,7 +69,7 @@ class Likelihood(BBHxParallelModule):
         psd (np.ndarray or cupy.ndarray): One-sided noise PSD :math:`S_n(f)`, shape
             ``(nchannels, len(data_freqs))``; copied to the host.
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
 
@@ -96,7 +96,7 @@ class Likelihood(BBHxParallelModule):
     Example:
         .. code-block:: python
 
-            from bbhx.likelihood import Likelihood
+            from glass_bbhx.likelihood import Likelihood
 
             # wave_gen: a BBHWaveformFD; data_freqs (n,); data (3, n) A, E, T; psd (3, n)
             like = Likelihood(wave_gen, data_freqs, data, psd, force_backend="cpu")
@@ -156,8 +156,8 @@ class Likelihood(BBHxParallelModule):
 
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def like_gen(self):
@@ -175,7 +175,7 @@ class Likelihood(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: ``katz_citations`` is no longer defined in this module
-            (``bbhx.utils.citations`` was removed).
+            (``glass_bbhx.utils.citations`` was removed).
         """
         return katz_citations
 
@@ -196,7 +196,7 @@ class Likelihood(BBHxParallelModule):
             params (np.ndarray): Parameters for evaluating log-Likelihood, unpacked
                 row by row into ``template_gen``: shape ``(num_params,)`` for one binary
                 or ``(num_params, num_bin_all)`` for several (for
-                :class:`~bbhx.waveformbuild.BBHWaveformFD`: the 12 rows ``m1, m2, chi1z,
+                :class:`~glass_bbhx.waveformbuild.BBHWaveformFD`: the 12 rows ``m1, m2, chi1z,
                 chi2z, distance, phi_ref, f_ref, inc, lam, beta, psi, t_ref``).
             return_extracted_snr (bool, optional): If ``True``, also return
                 :math:`\mathrm{Re}\langle d|h\rangle / \sqrt{\mathrm{Re}\langle h|h\rangle}`
@@ -205,7 +205,7 @@ class Likelihood(BBHxParallelModule):
                 (the phase-maximized log-Likelihood, and snr if
                 ``return_extracted_snr=True``). Default ``False``.
             **waveform_kwargs: Keyword arguments for ``template_gen`` (for
-                :class:`~bbhx.waveformbuild.BBHWaveformFD`: ``length`` is required;
+                :class:`~glass_bbhx.waveformbuild.BBHWaveformFD`: ``length`` is required;
                 ``modes``, ``t_obs_start``, ...). ``freqs``, ``fill`` and ``direct`` are
                 overwritten.
 
@@ -319,7 +319,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
 
     Args:
         template_gen (obj): Waveform generator with the
-            :class:`~bbhx.waveformbuild.BBHWaveformFD` call signature and output layout
+            :class:`~glass_bbhx.waveformbuild.BBHWaveformFD` call signature and output layout
             (it must expose ``num_bin_all``).
         data_freqs (xp.ndarray): Frequencies for the data stream (Hz), 1D and evenly
             spaced. ``data_freqs`` should be a numpy (cupy) array if running on the CPU
@@ -350,15 +350,15 @@ class HeterodynedLikelihood(BBHxParallelModule):
             it will interpolate the signal with ``length=8096``. The dict is modified in
             place. Default ``{}``. See the Warning on the interpolated reference.
         sens_mat (SensitivityMatrix, optional): LISA Analysis Tools
-            :class:`~lisatools.sensitivity.SensitivityMatrix` with a 1D (uncorrelated)
+            :class:`~glass_lisatools.sensitivity.SensitivityMatrix` with a 1D (uncorrelated)
             channel layout, whose entries ``[0]``, ``[1]``, ``[2]`` are the PSDs of the three
             data channels; it is re-evaluated on the data grid (``update_basis_settings``).
-            Default ``None`` uses :class:`~lisatools.sensitivity.AET1SensitivityMatrix`
+            Default ``None`` uses :class:`~glass_lisatools.sensitivity.AET1SensitivityMatrix`
             (the analytic equal-arm TDI 1.5 A/E/T PSDs, not the global-fit noise model).
         outer_buffer (int, optional): Number of dense bins (split evenly below and above
             the reference band) handled directly in :meth:`get_ll`. Default ``1024``.
         force_backend (str, optional): Backend name (``"cpu"``, ``"cuda12x"``, ``"cuda"``,
-            ``"gpu"``, ...), see :class:`~bbhx.utils.parallelbase.BBHxParallelModule`.
+            ``"gpu"``, ...), see :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`.
             Default ``None`` picks the first available of ``cuda13x``, ``cuda12x``,
             ``cuda11x``, ``cpu``.
 
@@ -391,7 +391,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
 
     Warning:
         With the default interpolated reference (``reference_gen_kwargs`` without
-        ``direct=True``), :class:`~bbhx.waveformbuild.BBHWaveformFD` returns the dense
+        ``direct=True``), :class:`~glass_bbhx.waveformbuild.BBHWaveformFD` returns the dense
         reference with shape ``(1, 3, n)`` (``fill=True, combine=False`` ignores
         ``squeeze``), while :meth:`init_heterodyne_info` indexes it as ``(3, n)``: the
         band search then picks up channel indices instead of frequency indices, the
@@ -401,7 +401,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
     Example:
         .. code-block:: python
 
-            from bbhx.likelihood import HeterodynedLikelihood
+            from glass_bbhx.likelihood import HeterodynedLikelihood
 
             # wave_gen: a BBHWaveformFD; data_freqs (n,) evenly spaced; data (3, n) A, E, T
             # direct=True reference: see the Warning on the default interpolated one
@@ -450,18 +450,18 @@ class HeterodynedLikelihood(BBHxParallelModule):
 
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def sens_mat(self):
         """Sensitivity matrix of the data channels (see the ``sens_mat`` argument).
 
         Setting ``None`` stores a placeholder
-        :class:`~lisatools.sensitivity.AET1SensitivityMatrix` on a dummy
+        :class:`~glass_lisatools.sensitivity.AET1SensitivityMatrix` on a dummy
         ``FDSettings(N=1001, df=1e-4)`` grid; :meth:`init_heterodyne_info` re-evaluates the
         matrix on the data grid. Other values must be
-        :class:`~lisatools.sensitivity.SensitivityMatrix` instances (asserted).
+        :class:`~glass_lisatools.sensitivity.SensitivityMatrix` instances (asserted).
         """
         return self._sens_mat
 
@@ -473,7 +473,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
             # placeholder built only to satisfy the constructor; it is
             # immediately overwritten downstream when the user supplies
             # real psd data on the het grid (set_data path).
-            from lisatools.domains import FDSettings
+            from glass_lisatools.domains import FDSettings
             _settings = FDSettings(N=1001, df=1e-4, min_freq=0.0, max_freq=1e-1)
             sens_mat = AET1SensitivityMatrix(_settings)
         assert isinstance(sens_mat, SensitivityMatrix)
@@ -495,7 +495,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: the citation strings (``katz_citations``, ...) are no
-            longer defined in this module (``bbhx.utils.citations`` was removed).
+            longer defined in this module (``glass_bbhx.utils.citations`` was removed).
         """
         return katz_citations + Cornish_Heterodyning + Rel_Bin_citation
 
@@ -648,7 +648,7 @@ class HeterodynedLikelihood(BBHxParallelModule):
         # became SensitivityMatrix.update_basis_settings, which takes a
         # DomainSettingsBase. Wrap f_n_host in an FDSettings that covers
         # the same active band.
-        from lisatools.domains import FDSettings
+        from glass_lisatools.domains import FDSettings
         _df_dense = float(f_n_host[1] - f_n_host[0])
         _fd_settings_dense = FDSettings(
             N=len(f_n_host) + 1,  # +1 to account for the DC bin
@@ -866,7 +866,7 @@ def searchsorted2d_vec(a, b, xp=None, **kwargs):
     single flat ``searchsorted`` suffices; this assumes ``a`` and ``b`` cover comparable
     value ranges (as for frequency grids of one band). Used by
     :meth:`NewHeterodynedLikelihood.init_heterodyne_info`; copies of this helper also live
-    in gpubackendtools and LISA Analysis Tools.
+    in glass_gpubackendtools and LISA Analysis Tools.
 
     Args:
         a (xp.ndarray): Shape ``(m, n)``, each row sorted ascending.
@@ -915,7 +915,7 @@ class NewHeterodynedLikelihood(BBHxParallelModule):
 
     Args:
         template_gen (obj): Waveform generator with the
-            :class:`~bbhx.waveformbuild.BBHWaveformFD` call signature and output layout
+            :class:`~glass_bbhx.waveformbuild.BBHWaveformFD` call signature and output layout
             (it must expose ``num_bin_all``).
         data_freqs (xp.ndarray): Frequencies for the data stream (Hz), 1D and evenly
             spaced (cupy).
@@ -940,7 +940,7 @@ class NewHeterodynedLikelihood(BBHxParallelModule):
         noise_kwargs_T (dict, optional): Accepted and ignored. Default ``{}``.
         force_backend (str, optional): Backend name; must resolve to a CUDA backend
             (``"cuda13x"``, ``"cuda"``, ...), see
-            :class:`~bbhx.utils.parallelbase.BBHxParallelModule`. Must be given: this
+            :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`. Must be given: this
             class defines no ``supported_backends``, so the default ``None`` raises
             ``NotImplementedError``.
 
@@ -1019,7 +1019,7 @@ class NewHeterodynedLikelihood(BBHxParallelModule):
 
         Warning:
             Raises ``NameError``: the citation strings (``katz_citations``, ...) are no
-            longer defined in this module (``bbhx.utils.citations`` was removed).
+            longer defined in this module (``glass_bbhx.utils.citations`` was removed).
         """
         return katz_citations + Cornish_Heterodyning + Rel_Bin_citation
 

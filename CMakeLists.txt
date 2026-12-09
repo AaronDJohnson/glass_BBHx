@@ -53,7 +53,7 @@ set_property(GLOBAL APPEND PROPERTY BBHX_OPTION_NAMES BBHX_WITH_GPU)
 #
 # For cuda13x and upwards cuda_arch <= 70 (V100) is not supported anymore. The
 # default value is computed dynamically against the detected CUDAToolkit
-# version (the find_package(CUDAToolkit) call lives in src/bbhx/cutils/
+# version (the find_package(CUDAToolkit) call lives in src/glass_bbhx/cutils/
 # CMakeLists.txt and runs before this default is read by the CUDA target),
 # but to keep this option declaration self-contained we list the full default
 # here and apply the filter at use-site. Mirrors LISAanalysistools'
@@ -70,7 +70,7 @@ set_property(GLOBAL APPEND PROPERTY BBHX_OPTION_NAMES BBHX_MARCH)
 
 # GBT_LAPACKE_DETECT_WITH sets the tool used to try to detect LAPACKE locally.
 # The GBT_ prefix is deliberate: detection is delegated to GBT's
-# get_lapacke() (src/bbhx/cutils/CMakeLists.txt includes GBT's
+# get_lapacke() (src/glass_bbhx/cutils/CMakeLists.txt includes GBT's
 # cmake_functions.cmake), so the same pip
 # --config-settings=cmake.define.GBT_LAPACKE_*=... flags work across GBT,
 # GBGPU and BBHx. Possible values are:
@@ -235,7 +235,7 @@ add_subdirectory(src)
 if(SKBUILD_STATE STREQUAL "sdist" OR SKBUILD_STATE STREQUAL "wheel")
   if(_BBHX_WITH_CPU)
     # A bare install does not need to embed CITATION.cff
-    install(FILES CITATION.cff DESTINATION bbhx)
+    install(FILES CITATION.cff DESTINATION glass_bbhx)
   endif()
 endif()
 

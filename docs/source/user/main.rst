@@ -1,10 +1,10 @@
 Full TDI Waveforms
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:class:`~bbhx.waveformbuild.BBHWaveformFD` produces frequency-domain TDI observables in
+:class:`~glass_bbhx.waveformbuild.BBHWaveformFD` produces frequency-domain TDI observables in
 three steps:
 
-1. :class:`~bbhx.waveforms.phenomhm.PhenomHMAmpPhase` produces each harmonic
+1. :class:`~glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase` produces each harmonic
    :math:`(l, m)` at the solar system barycenter (SSB) in the frequency-domain
    amplitude (:math:`A_{lm}(f)`) and phase (:math:`\phi_{lm}(f)`) representation. It
    also gives the time-frequency correspondence :math:`t_{lm}(f)`:
@@ -12,13 +12,13 @@ three steps:
    .. math::
        \tilde{h}_{lm}(f) = A_{lm}(f)e^{-i\phi_{lm}(f)}.
 
-2. :class:`~bbhx.response.fastfdresponse.LISATDIResponse` uses the time-frequency
+2. :class:`~glass_bbhx.response.fastfdresponse.LISATDIResponse` uses the time-frequency
    correspondence to compute the LISA response transfer functions
    :math:`\mathcal{T}(f, t_{lm}(f))`.
 
 3. By default (``direct=False``), :math:`A_{lm}(f)`, :math:`\phi_{lm}(f)` and
    :math:`\mathcal{T}(f, t_{lm}(f))` are computed on a sparse frequency grid per mode.
-   :class:`~bbhx.waveformbuild.TemplateInterpFD` then spline-interpolates them onto
+   :class:`~glass_bbhx.waveformbuild.TemplateInterpFD` then spline-interpolates them onto
    the frequencies of the Fourier transform of the data stream. With ``direct=True``,
    the waveform is instead evaluated directly on the requested frequencies. The modes
    are summed into the TDI observables: A, E, T by default, or X, Y, Z with
@@ -30,7 +30,7 @@ three steps:
 Units, frames and the reference frequency / phase / time conventions are summarized in
 :doc:`conventions`.
 
-.. autoclass:: bbhx.waveformbuild.BBHWaveformFD
+.. autoclass:: glass_bbhx.waveformbuild.BBHWaveformFD
     :members:
     :show-inheritance:
     :inherited-members:
@@ -43,19 +43,19 @@ As an alternative to the frequency-domain pipeline above, MBH TDI observables ca
 generated directly in the time domain. A time-domain mode generator (currently
 `phentax <https://github.com/asantini29/phentax>`_'s ``IMRPhenomTHM``) produces per-mode
 amplitude and phase on an adaptive time grid. These are splined and fed through the LISA
-TDI-on-the-fly response (:class:`lisatools.response.tdionfly.TDTDIonTheFly`), which
+TDI-on-the-fly response (:class:`glass_lisatools.response.tdionfly.TDTDIonTheFly`), which
 produces the TDI channels without an intermediate Fourier transform.
 
 The sky angles are read in the frame of the orbit data, and the distance is in the unit
 of the mode generator (Mpc for ``IMRPhenomTHM``). The stellar-origin counterpart,
-:class:`~bbhx.sobbhtdionfly.SOBBHTDIonFly`, is documented in :doc:`sobbh`.
+:class:`~glass_bbhx.sobbhtdionfly.SOBBHTDIonFly`, is documented in :doc:`sobbh`.
 
 .. note::
     ``phentax`` is not published on PyPI. Install it with the
-    ``phentax`` extra (``pip install 'bbhx[phentax]'``) or directly via
+    ``phentax`` extra (``pip install 'glass_bbhx[phentax]'``) or directly via
     ``pip install git+https://github.com/asantini29/phentax.git``.
 
-.. autoclass:: bbhx.mbhtdionfly.MBHTDIonFly
+.. autoclass:: glass_bbhx.mbhtdionfly.MBHTDIonFly
     :members:
     :show-inheritance:
     :inherited-members:
@@ -63,12 +63,12 @@ of the mode generator (Mpc for ``IMRPhenomTHM``). The stellar-origin counterpart
 phentax adapters (legacy)
 **************************
 
-:mod:`bbhx.mbhphentax` holds phentax response builders, domain adapters and
+:mod:`glass_bbhx.mbhphentax` holds phentax response builders, domain adapters and
 sampling-to-waveform transform containers. They were moved here from older LISA Analysis
 Tools global-fit settings files. The production global-fit runs do not use them. LISA
 Analysis Tools keeps its own copies of the TDI-on-the-fly builder and adapter in
-``lisatools.globalfit.stock.erebor.wrappers``. Importing the module needs ``eryn`` (the
+``glass_lisatools.globalfit.stock.erebor.wrappers``. Importing the module needs ``glass_eryn`` (the
 ``sampling`` extra). ``phentax`` is imported only when a waveform is built.
 
-.. automodule:: bbhx.mbhphentax
+.. automodule:: glass_bbhx.mbhphentax
     :members:

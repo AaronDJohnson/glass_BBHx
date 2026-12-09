@@ -1,8 +1,8 @@
 """Definition of BBHX package common exceptions.
 
 :class:`BBHXException` is the root class. The module is star-imported by
-:mod:`bbhx.cutils`, where :class:`CudaException`, :class:`CuPyException` and
-:class:`MissingDependency` shadow the ``gpubackendtools.exceptions`` classes of the same
+:mod:`glass_bbhx.cutils`, where :class:`CudaException`, :class:`CuPyException` and
+:class:`MissingDependency` shadow the ``glass_gpubackendtools.exceptions`` classes of the same
 name. The input-file, configuration, file-manager and trajectory exceptions were copied
 from FastEMRIWaveforms' ``few.utils.exceptions``; nothing in BBHx raises them.
 ``ExceptionGroup`` is re-exported (the ``exceptiongroup`` backport when installed, the

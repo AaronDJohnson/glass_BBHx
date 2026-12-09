@@ -1,21 +1,21 @@
 """MBH phentax LISA-response builders + domain-projection adapters.
 
 Carved out of the LISA global-fit settings files (2026-07-01) into BBHx (the
-sprint's MBH-physics owner, home of :class:`bbhx.mbhtdionfly.MBHTDIonFly` and the
+sprint's MBH-physics owner, home of :class:`glass_bbhx.mbhtdionfly.MBHTDIonFly` and the
 ``phentax`` extra). Provides both:
 
 * the **legacy pyResponse path** — a :class:`IMRPhenomTHMWaveform` adapter around
   ``phentax.waveform.IMRPhenomTHM`` (returns ``hp + 1j*hx`` for
-  ``lisatools ResponseWrapper``), plus ``get_mbh_phentax_response_wrapper`` and
+  ``glass_lisatools ResponseWrapper``), plus ``get_mbh_phentax_response_wrapper`` and
   the ``MBHWaveWrap`` domain adapter; and
 * the **TDI-on-the-fly path** — ``get_mbh_tdionfly_gen`` (builds a
-  :class:`bbhx.mbhtdionfly.MBHTDIonFly` fed by phentax coarse-grained amp/phase)
+  :class:`glass_bbhx.mbhtdionfly.MBHTDIonFly` fed by phentax coarse-grained amp/phase)
   and the ``MBHTDIonFlyWaveWrap`` domain adapter.
 
 Plus the phentax sampling<->waveform transform containers.
 
 ``phentax`` (external, ``asantini29/phentax``, not on PyPI) installs via the
-``phentax`` extra (``pip install 'bbhx[phentax]'``); it is imported lazily so
+``phentax`` extra (``pip install 'glass_bbhx[phentax]'``); it is imported lazily so
 this module is importable without it.
 """
 
@@ -24,13 +24,13 @@ from __future__ import annotations
 from typing import Optional, Sequence
 
 import numpy as np
-from eryn.utils.transform import TransformContainer
+from glass_eryn.utils.transform import TransformContainer
 
-from lisatools.detector import ESAOrbits, EqualArmlengthOrbits, Orbits
-from lisatools.domains import TDSettings, TDSignal
-from lisatools.response.directresponse import ResponseWrapper
-from lisatools.response.tdiconfig import TDIConfig
-from lisatools.utils.constants import YRSID_SI
+from glass_lisatools.detector import ESAOrbits, EqualArmlengthOrbits, Orbits
+from glass_lisatools.domains import TDSettings, TDSignal
+from glass_lisatools.response.directresponse import ResponseWrapper
+from glass_lisatools.response.tdiconfig import TDIConfig
+from glass_lisatools.utils.constants import YRSID_SI
 
 from .utils.transform import m1_m2_to_mT_q, mT_q  # (mT, q) <-> (m1, m2), q = m2/m1
 
@@ -51,8 +51,8 @@ MBH_TDIONFLY_COARSE_SCALE = 48.0
 class IMRPhenomTHMWaveform:
     """LISA-side IMRPhenomTHM (phentax) waveform generator.
 
-    Mirrors the call-signature contract that ``lisatools ResponseWrapper``
-    expects (and that :class:`lisatools.sources.sobbh.SOBBHWaveform` implements
+    Mirrors the call-signature contract that ``glass_lisatools ResponseWrapper``
+    expects (and that :class:`glass_lisatools.sources.sobbh.SOBBHWaveform` implements
     for SOBBHs):
 
     * ``__init__(Tobs, dt, t0, ...)`` builds the internal uniform time grid +
@@ -129,7 +129,7 @@ class IMRPhenomTHMWaveform:
         """Evaluate the polarisation-rotated waveform on the internal time grid.
 
         Returns a complex array ``h = hp + 1j*hx`` so the call signature matches
-        what ``lisatools ResponseWrapper`` expects (it reads ``h.real`` /
+        what ``glass_lisatools ResponseWrapper`` expects (it reads ``h.real`` /
         ``h.imag`` to get the two polarisations). Set ``flip_hx=True`` on
         ``ResponseWrapper`` to get the standard ``h.real - 1j*h.imag`` convention.
 
@@ -265,7 +265,7 @@ def get_mbh_phentax_response_wrapper(
 class MBHWaveWrap:
     """Run the cached MBH ResponseWrapper and project to the run's domain.
 
-    Output is a :class:`~lisatools.domains.DomainBase` subclass (FDSignal /
+    Output is a :class:`~glass_lisatools.domains.DomainBase` subclass (FDSignal /
     WDMSignal / ...) so ACA dispatch and the MBH move's ``get_waveform_here``
     land on the right kernels. Sky coords pass through unchanged to ``wave_gen`` —
     no per-call frame conversion: the :class:`ResponseWrapper` built by
@@ -316,7 +316,7 @@ def get_mbh_tdionfly_gen(
     dt_min: float = 0.1,
     force_backend: str = "cpu",
 ):
-    """Build (and cache) a :class:`bbhx.mbhtdionfly.MBHTDIonFly`.
+    """Build (and cache) a :class:`glass_bbhx.mbhtdionfly.MBHTDIonFly`.
 
     Mirrors the validated recipe in ``scripts/mbh/mbh_likelihood_compare.py``: a
     phentax ``IMRPhenomTHM`` with coarse-grained amp/phase output feeding the
@@ -367,11 +367,11 @@ def get_mbh_tdionfly_gen(
 
 # TODO check: keep/remove/document -- superseded by LAT erebor/wrappers.py copy; no importer
 class MBHTDIonFlyWaveWrap:
-    """Adapter: :class:`bbhx.mbhtdionfly.MBHTDIonFly` TD output -> run-domain signal.
+    """Adapter: :class:`glass_bbhx.mbhtdionfly.MBHTDIonFly` TD output -> run-domain signal.
 
     Consumes the MBH **waveform** basis produced by LISA Analysis Tools'
     ``make_mbh_transform_container().both_transforms``
-    (``lisatools.globalfit.stock.erebor.transforms``) —
+    (``glass_lisatools.globalfit.stock.erebor.transforms``) —
     ``(m1, m2, s1z, s2z, dist[Mpc], phi_ref, inc, psi, ra, dec, t_plunge)``
     (psi before ra/dec) — and reorders it to the ``MBHTDIonFly`` call order
     ``(..., inc, ra, dec, psi, t_merge)`` before evaluating on the data time grid
@@ -431,7 +431,7 @@ def make_mbh_phentax_transform_container() -> TransformContainer:
     :class:`IMRPhenomTHMWaveform.__call__` then receives them positionally as
     ``(m1, m2, s1z, s2z, dist, phi_ref, inc, psi, lam, beta, t_plunge)``.
 
-    Unlike the legacy bbhx MBH transform this does NOT apply ``LISA_to_SSB``
+    Unlike the legacy glass_bbhx MBH transform this does NOT apply ``LISA_to_SSB``
     (phentax + :class:`ResponseWrapper` consume ``(lam, beta)`` directly, as longitude /
     latitude in the orbits frame) nor ``gpc_to_mpc``
     (:class:`IMRPhenomTHMWaveform` converts Gpc -> Mpc inside its ``__call__``).

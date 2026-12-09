@@ -19,15 +19,15 @@
 
 Feeds the per-mode amplitude / phase of a time-domain mode generator (phentax
 ``IMRPhenomTHM``) through the LISA Analysis Tools TDI-on-the-fly response
-(:class:`lisatools.response.tdionfly.TDTDIonTheFly`). Used by LISA Analysis Tools only when
-``USE_TDIONFLY=1`` (``lisatools.globalfit.stock.erebor.wrappers.get_mbh_tdionfly_gen``),
+(:class:`glass_lisatools.response.tdionfly.TDTDIonTheFly`). Used by LISA Analysis Tools only when
+``USE_TDIONFLY=1`` (``glass_lisatools.globalfit.stock.erebor.wrappers.get_mbh_tdionfly_gen``),
 which the production launchers do not set.
 """
 
 from typing import Optional
 
 import numpy as np
-from lisatools.response.tdionfly import TDTDIonTheFly
+from glass_lisatools.response.tdionfly import TDTDIonTheFly
 
 from .utils.parallelbase import BBHxParallelModule
 
@@ -38,7 +38,7 @@ class MBHTDIonFly(BBHxParallelModule):
     This class combines a time-domain amplitude/phase mode generator
     (e.g. ``phentax.waveform.IMRPhenomTHM``) with the LISA
     TDI-on-the-fly response
-    (:class:`lisatools.response.tdionfly.TDTDIonTheFly`). The waveform
+    (:class:`glass_lisatools.response.tdionfly.TDTDIonTheFly`). The waveform
     generator produces per-mode amplitude and phase on an adaptive time
     grid; this class feeds those splines through the on-the-fly TDI
     machinery to produce the TDI observables directly in the time
@@ -46,8 +46,8 @@ class MBHTDIonFly(BBHxParallelModule):
 
     Note:
         ``phentax`` is not published on PyPI. Install it alongside
-        ``bbhx`` with the ``phentax`` extra
-        (``pip install 'bbhx[phentax]'``) or directly via
+        ``glass_bbhx`` with the ``phentax`` extra
+        (``pip install 'glass_bbhx[phentax]'``) or directly via
         ``pip install git+https://github.com/asantini29/phentax.git``.
 
     Args:
@@ -57,10 +57,10 @@ class MBHTDIonFly(BBHxParallelModule):
             t_ref=...)`` returning ``(times, mask, amp, phase)`` (amp / phase of shape
             ``(num_binaries, num_modes, num_times)``, merger at ``t = 0``) and a
             ``num_modes`` attribute (e.g. ``phentax.waveform.IMRPhenomTHM``).
-        orbits (:class:`lisatools.detector.Orbits`): Configured orbits
+        orbits (:class:`glass_lisatools.detector.Orbits`): Configured orbits
             instance. The sky angles given at call time are read in its frame
             (``orbits.frame``; ICRS for the global-fit orbits).
-        tdi_config (:class:`lisatools.response.tdiconfig.TDIConfig`):
+        tdi_config (:class:`glass_lisatools.response.tdiconfig.TDIConfig`):
             TDI configuration (e.g. ``TDIConfig("2nd generation")``).
         dt (float): Sampling cadence of the data stream (sec); the
             ``sampling_frequency`` of the response, and the unit of the ``1000 / dt``
@@ -80,7 +80,7 @@ class MBHTDIonFly(BBHxParallelModule):
             ``None``.
         force_backend (str, optional): ``"cpu"``, ``"gpu"``, ``"cuda"``,
             ``"cuda11x"``, ``"cuda12x"``, or ``"cuda13x"`` (see
-            :class:`~bbhx.utils.parallelbase.BBHxParallelModule`); the same flavor is
+            :class:`~glass_bbhx.utils.parallelbase.BBHxParallelModule`); the same flavor is
             handed to the LISA Analysis Tools response. Default ``None``.
 
     Example:
@@ -88,15 +88,15 @@ class MBHTDIonFly(BBHxParallelModule):
 
             import numpy as np
             from phentax.waveform import IMRPhenomTHM
-            from lisatools.detector import ESAOrbits
-            from lisatools.response.tdiconfig import TDIConfig
-            from bbhx.mbhtdionfly import MBHTDIonFly
+            from glass_lisatools.detector import ESAOrbits
+            from glass_lisatools.response.tdiconfig import TDIConfig
+            from glass_bbhx.mbhtdionfly import MBHTDIonFly
 
             dur = 3.0e6  # s
             wave = IMRPhenomTHM(
                 higher_modes=[21, 33, 44], include_negative_modes=True,
                 coarse_grain=True, coarse_graining_scale_factor=48.0, T=dur,
-            )  # as in lisatools.globalfit.stock.erebor.wrappers, minus t_low_fit / atol / rtol
+            )  # as in glass_lisatools.globalfit.stock.erebor.wrappers, minus t_low_fit / atol / rtol
             gen = MBHTDIonFly(
                 wave, ESAOrbits(force_backend="cpu"), TDIConfig("2nd generation"),
                 dt=5.0, Tobs=dur, t0=0.0, force_backend="cpu",
@@ -133,8 +133,8 @@ class MBHTDIonFly(BBHxParallelModule):
 
     @classmethod
     def supported_backends(cls) -> list:
-        """Preference order: ``bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
-        return ["bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
+        """Preference order: ``glass_bbhx_`` + ``cuda13x``, ``cuda12x``, ``cuda11x``, ``cpu``."""
+        return ["glass_bbhx_" + _tmp for _tmp in cls.GPU_RECOMMENDED()]
 
     @property
     def xp(self) -> object:
@@ -143,7 +143,7 @@ class MBHTDIonFly(BBHxParallelModule):
 
     @property
     def response_backend(self) -> str:
-        """Backend flavor handed to the lisatools response classes."""
+        """Backend flavor handed to the glass_lisatools response classes."""
         return self.backend.name.split("_")[-1]
 
     @property
@@ -183,7 +183,7 @@ class MBHTDIonFly(BBHxParallelModule):
         when ``waveform_duration`` is ``None``), shifted to absolute times
         ``t + t_merge + t0``, converted to the response convention (amplitude ``/ 2``,
         phase ``pi - phase``) and padded with a 1200 s zero-amplitude tail. They are then
-        projected with :class:`lisatools.response.tdionfly.TDTDIonTheFly` with ``inc = 0``
+        projected with :class:`glass_lisatools.response.tdionfly.TDTDIonTheFly` with ``inc = 0``
         (the inclination is already in the spin-weighted spherical harmonics). Only the
         first binary of the mode generator's output is used.
 
@@ -209,7 +209,7 @@ class MBHTDIonFly(BBHxParallelModule):
             **kwargs: Ignored.
 
         Returns:
-            lisatools.response.tdionfly.TDTDIOutput or xp.ndarray: Without
+            glass_lisatools.response.tdionfly.TDTDIOutput or xp.ndarray: Without
             ``upsample_t_arr``, the spline-backed output of the response (one sub-signal
             per mode). Otherwise the channels on ``upsample_t_arr``: shape
             ``(num_modes, 3, len(upsample_t_arr))``, or ``(3, len(upsample_t_arr))`` with

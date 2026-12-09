@@ -187,9 +187,9 @@ else:
     gsl_include = [args.gsl + "/include"]
     gsl_lib = [args.gsl + "/lib"]
 
-import lisatools
+import glass_lisatools
 
-path_to_lisatools = lisatools.__file__.split("__init__.py")[0]
+path_to_lisatools = glass_lisatools.__file__.split("__init__.py")[0]
 path_to_lisatools_cutils = path_to_lisatools + "cutils/"
 
 # try:
@@ -235,22 +235,22 @@ if run_cuda_install:
         include_dirs=[
             numpy_include,
             CUDA["include"],
-            "bbhx/cutils/include",
+            "glass_bbhx/cutils/include",
             "/usr/include",
         ],
     )
 
     pyPhenomHM_ext = Extension(
-        "bbhx.cutils.pyPhenomHM",
-        sources=["bbhx/cutils/src/PhenomHM.cu", "bbhx/cutils/src/phenomhm.pyx"],
+        "glass_bbhx.cutils.pyPhenomHM",
+        sources=["glass_bbhx/cutils/src/PhenomHM.cu", "glass_bbhx/cutils/src/phenomhm.pyx"],
         **gpu_extension,
     )
     pyFDResponse_ext = Extension(
-        "bbhx.cutils.pyFDResponse",
+        "glass_bbhx.cutils.pyFDResponse",
         sources=[
             path_to_lisatools_cutils + "src/Detector.cu",
-            "bbhx/cutils/src/Response.cu",
-            "bbhx/cutils/src/response.pyx",
+            "glass_bbhx/cutils/src/Response.cu",
+            "glass_bbhx/cutils/src/response.pyx",
             "zzzzzzzzzzzzzzzz.cu",
         ],
         libraries=["cudart", "cudadevrt", "cublas", "cusparse"],
@@ -274,40 +274,40 @@ if run_cuda_install:
         include_dirs=[
             numpy_include,
             CUDA["include"],
-            "bbhx/cutils/include",
+            "glass_bbhx/cutils/include",
             path_to_lisatools_cutils + "include",
             "/usr/include",
         ],
     )
     pyInterpolate_ext = Extension(
-        "bbhx.cutils.pyInterpolate",
-        sources=["bbhx/cutils/src/Interpolate.cu", "bbhx/cutils/src/interpolate.pyx"],
+        "glass_bbhx.cutils.pyInterpolate",
+        sources=["glass_bbhx/cutils/src/Interpolate.cu", "glass_bbhx/cutils/src/interpolate.pyx"],
         **gpu_extension,
     )
     pyWaveformBuild_ext = Extension(
-        "bbhx.cutils.pyWaveformBuild",
+        "glass_bbhx.cutils.pyWaveformBuild",
         sources=[
-            "bbhx/cutils/src/WaveformBuild.cu",
-            "bbhx/cutils/src/waveformbuild.pyx",
+            "glass_bbhx/cutils/src/WaveformBuild.cu",
+            "glass_bbhx/cutils/src/waveformbuild.pyx",
         ],
         **gpu_extension,
     )
 
     pyGPUOnlyWaveformBuild_ext = Extension(
-        "bbhx.cutils.pyGPUOnlyWaveformBuild",
-        sources=["bbhx/cutils/src/SpecialLikelihood.cu", "bbhx/cutils/src/gpuonlywaveformbuild.pyx"],
+        "glass_bbhx.cutils.pyGPUOnlyWaveformBuild",
+        sources=["glass_bbhx/cutils/src/SpecialLikelihood.cu", "glass_bbhx/cutils/src/gpuonlywaveformbuild.pyx"],
         **gpu_extension,
     )
 
     pyLikelihood_ext = Extension(
-        "bbhx.cutils.pyLikelihood",
-        sources=["bbhx/cutils/src/Likelihood.cu", "bbhx/cutils/src/likelihood.pyx"],
+        "glass_bbhx.cutils.pyLikelihood",
+        sources=["glass_bbhx/cutils/src/Likelihood.cu", "glass_bbhx/cutils/src/likelihood.pyx"],
         **gpu_extension,
     )
 
     pyGPULikelihood_ext = Extension(
-        "bbhx.cutils.pyGPULikelihood",
-        sources=["bbhx/cutils/src/Likelihood.cu", "bbhx/cutils/src/gpu_likelihood.pyx"],
+        "glass_bbhx.cutils.pyGPULikelihood",
+        sources=["glass_bbhx/cutils/src/Likelihood.cu", "glass_bbhx/cutils/src/gpu_likelihood.pyx"],
         **gpu_extension,
     )
 
@@ -325,45 +325,45 @@ cpu_extension = dict(
     },  # '-g'],
     include_dirs=[
         numpy_include,
-        "bbhx/cutils/include",
+        "glass_bbhx/cutils/include",
         path_to_lisatools_cutils + "include",
         "/usr/include",
     ],
 )
 
 pyPhenomHM_cpu_ext = Extension(
-    "bbhx.cutils.pyPhenomHM_cpu",
-    sources=["bbhx/cutils/src/PhenomHM.cpp", "bbhx/cutils/src/phenomhm_cpu.pyx"],
+    "glass_bbhx.cutils.pyPhenomHM_cpu",
+    sources=["glass_bbhx/cutils/src/PhenomHM.cpp", "glass_bbhx/cutils/src/phenomhm_cpu.pyx"],
     **cpu_extension,
 )
 pyFDResponse_cpu_ext = Extension(
-    "bbhx.cutils.pyFDResponse_cpu",
+    "glass_bbhx.cutils.pyFDResponse_cpu",
     sources=[
         path_to_lisatools_cutils + "src/Detector.cpp",
-        "bbhx/cutils/src/Response.cpp",
-        "bbhx/cutils/src/response_cpu.pyx",
+        "glass_bbhx/cutils/src/Response.cpp",
+        "glass_bbhx/cutils/src/response_cpu.pyx",
     ],
     **cpu_extension,
 )
 
 pyInterpolate_cpu_ext = Extension(
-    "bbhx.cutils.pyInterpolate_cpu",
-    sources=["bbhx/cutils/src/Interpolate.cpp", "bbhx/cutils/src/interpolate_cpu.pyx"],
+    "glass_bbhx.cutils.pyInterpolate_cpu",
+    sources=["glass_bbhx/cutils/src/Interpolate.cpp", "glass_bbhx/cutils/src/interpolate_cpu.pyx"],
     **cpu_extension,
 )
 
 pyWaveformBuild_cpu_ext = Extension(
-    "bbhx.cutils.pyWaveformBuild_cpu",
+    "glass_bbhx.cutils.pyWaveformBuild_cpu",
     sources=[
-        "bbhx/cutils/src/WaveformBuild.cpp",
-        "bbhx/cutils/src/waveformbuild_cpu.pyx",
+        "glass_bbhx/cutils/src/WaveformBuild.cpp",
+        "glass_bbhx/cutils/src/waveformbuild_cpu.pyx",
     ],
     **cpu_extension,
 )
 
 pyLikelihood_cpu_ext = Extension(
-    "bbhx.cutils.pyLikelihood_cpu",
-    sources=["bbhx/cutils/src/Likelihood.cpp", "bbhx/cutils/src/likelihood_cpu.pyx"],
+    "glass_bbhx.cutils.pyLikelihood_cpu",
+    sources=["glass_bbhx/cutils/src/Likelihood.cpp", "glass_bbhx/cutils/src/likelihood_cpu.pyx"],
     **cpu_extension,
 )
 
@@ -388,18 +388,18 @@ if run_cuda_install:
     ] + extensions
 
 setup(
-    name="bbhx",
+    name="glass_bbhx",
     author="Michael Katz",
     author_email="mikekatz04@gmail.com",
     ext_modules=extensions,
     packages=[
-        "bbhx",
-        "bbhx.utils",
-        "bbhx.waveforms",
-        "bbhx.response",
-        "bbhx.cutils",
-        "bbhx.cutils.src",
-        "bbhx.cutils.include",
+        "glass_bbhx",
+        "glass_bbhx.utils",
+        "glass_bbhx.waveforms",
+        "glass_bbhx.response",
+        "glass_bbhx.cutils",
+        "glass_bbhx.cutils.src",
+        "glass_bbhx.cutils.include",
     ],
     # Inject our custom trigger
     cmdclass={"build_ext": custom_build_ext},
@@ -408,7 +408,7 @@ setup(
     version="1.1.12",
     python_requires=">=3.6",
     package_data={
-        "bbhx.cutils.src": [
+        "glass_bbhx.cutils.src": [
             "Interpolate.cu",
             "Interpolate.cpp",
             "Likelihood.cu",
@@ -426,7 +426,7 @@ setup(
             "response.pyx",
             "waveformbuild.pyx",
         ],
-        "bbhx.cutils.include": [
+        "glass_bbhx.cutils.include": [
             "Interpolate.hh",
             "Likelihood.hh",
             "PhenomHM.hh",

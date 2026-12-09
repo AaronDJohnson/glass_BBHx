@@ -4,7 +4,7 @@ Available Waveform Models
 PhenomHM (PhenomD)
 ************************
 
-.. autoclass:: bbhx.waveforms.phenomhm.PhenomHMAmpPhase
+.. autoclass:: glass_bbhx.waveforms.phenomhm.PhenomHMAmpPhase
     :members:
     :show-inheritance:
     :inherited-members:
@@ -12,4 +12,4 @@ PhenomHM (PhenomD)
 PhenomD ringdown tables
 ************************
 
-.. automodule:: bbhx.waveforms.ringdownphenomd
+.. automodule:: glass_bbhx.waveforms.ringdownphenomd

@@ -1,4 +1,4 @@
-# Utilities to aid in bbhx Package Cython GPU/CPU Agnostic setup
+# Utilities to aid in glass_bbhx Package Cython GPU/CPU Agnostic setup
 
 # Copyright (C) 2020 Michael L. Katz
 #
@@ -21,7 +21,7 @@
 raw integer data pointers, and :func:`pointer_adjust` applies it to every call of a
 decorated function. BBHx no longer contains Cython extensions (its native code is bound with
 nanobind and takes arrays directly), and nothing in BBHx calls these; the maintained copies
-live in ``gpubackendtools.pointeradjust``.
+live in ``glass_gpubackendtools.pointeradjust``.
 
 The module-level flag ``gpu`` is ``True`` when ``cupy`` imports.
 """
